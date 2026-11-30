@@ -1,5 +1,5 @@
 use std::{cmp::Ordering, fmt::Debug, iter::{FusedIterator, Sum}, ops::{Add, AddAssign, Div, DivAssign, Mul, MulAssign, Neg, Sub, SubAssign}, str::FromStr};
-use num_traits::{PrimInt, Signed, Unsigned};
+use num_traits::{PrimInt, Signed};
 
 pub type Vec2us = Vec2<usize>;
 pub type Vec2u8 = Vec2<u8>;
@@ -561,6 +561,7 @@ impl<T: PrimInt> Iterator for Iter<T> {
     }
 }
 
+#[cfg(test)]
 mod test {
     use crate::Vec2us;
 

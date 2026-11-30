@@ -1,5 +1,3 @@
-use std::i32;
-
 use aoc_common::{file_lines, IteratorExt};
 
 struct Deer {

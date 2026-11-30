@@ -3,7 +3,7 @@ name = "aoc_2025"
 version = "0.1.0"
 edition = "2024"
 
-[dependencies]
+[dev-dependencies]
 aoc_common = { path = "../aoc_common" }
 simplex = "1.0.0"
 z3 = { version = "0.19.5", features = ["gh-release"] }

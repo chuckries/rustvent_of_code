@@ -1,5 +1,3 @@
-use std::usize;
-
 use aoc_common::file_string;
 
 fn input() -> Vec<u8> {

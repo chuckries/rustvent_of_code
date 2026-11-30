@@ -1,4 +1,4 @@
-use std::{cmp::Reverse, collections::BTreeMap, ops::Bound, usize};
+use std::{cmp::Reverse, collections::BTreeMap, ops::Bound};
 
 use aoc_common::{PriorityQueueBuilder, Vec2, Vec2i64, file_lines};
 

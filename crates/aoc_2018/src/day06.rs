@@ -1,4 +1,4 @@
-use std::{collections::{HashMap, HashSet, VecDeque}, usize};
+use std::{collections::{HashMap, HashSet, VecDeque}};
 
 use aoc_common::{file_lines, IteratorExt, Vec2i32};
 

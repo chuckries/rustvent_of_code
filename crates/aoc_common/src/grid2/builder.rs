@@ -1,9 +1,9 @@
 use crate::{Grid2, file_lines};
 
 pub struct Grid2Builder<T> {
-    width: Option<usize>,
-    height: Option<usize>,
-    buffer: Vec<Vec<T>>,
+    _width: Option<usize>,
+    _height: Option<usize>,
+    _buffer: Vec<Vec<T>>,
 }
 
 impl Grid2Builder<u8> {

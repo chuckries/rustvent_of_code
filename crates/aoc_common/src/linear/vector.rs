@@ -1,4 +1,4 @@
-use std::{ops::{Add, AddAssign, Index, IndexMut, Mul, MulAssign, Neg, Sub, SubAssign}, process::Output};
+use std::{ops::{Add, AddAssign, Index, IndexMut, Mul, MulAssign, Neg, Sub, SubAssign}};
 
 pub struct Vector<T>
 {

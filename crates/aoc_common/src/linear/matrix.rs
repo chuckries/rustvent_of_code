@@ -1,5 +1,5 @@
 pub struct Matrix<T> {
-    buff: Vec<Vec<T>>,
+    _buff: Vec<Vec<T>>,
 }
 
 impl<T> From<Vec<Vec<T>>> for Matrix<T> {
@@ -13,7 +13,7 @@ impl<T> From<Vec<Vec<T>>> for Matrix<T> {
         }
 
         Self {
-            buff: value,
+            _buff: value,
         }
     }
 }

@@ -30,5 +30,5 @@ fn part1() {
         }
     }
 
-    assert_eq!(0, total);
+    assert_eq!(579, total);
 }

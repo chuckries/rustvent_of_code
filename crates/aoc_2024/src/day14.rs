@@ -1,5 +1,4 @@
 
-use std::i64;
 use aoc_common::{file_lines, IteratorExt, Vec2i64};
 
 fn input() -> Vec<(Vec2i64, Vec2i64)> {

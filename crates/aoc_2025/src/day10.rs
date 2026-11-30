@@ -1,8 +1,7 @@
-use core::num;
-use std::{collections::VecDeque, f64, ops::MulAssign, usize, vec};
+use std::{collections::VecDeque, vec};
 
-use aoc_common::{IteratorExt, PriorityQueue, Vec2us, file_lines, lcm};
-use z3::{Optimize, SatResult, Solver, ast::{Ast, Int, Real}};
+use aoc_common::{IteratorExt, file_lines};
+use z3::{Optimize, SatResult, ast::{Int}};
 
 fn input() -> Vec<(usize, Vec<usize>)> {
     file_lines("inputs/day10.txt").map(|l| {
@@ -275,42 +274,6 @@ fn part1() {
 // }
 
 #[test]
-fn part2_simplex_lib() {
-    for (target, indices_list) in input2() {
-
-
-        // let mut model = Model::new();
-
-        // let variables = (0..indices_list.len()).map(|i| {
-        //     model.add_variable().name(format!("x{}", i)).lower_bound(0f64)
-        // }).to_vec();
-
-        // let mut expr: LinearExpr<Var> = LinearExpr::new();
-        // for var in variables.iter() {
-        //     expr.add_term(var.clone(), 1f64);
-        // }
-
-        // model.set_objective(ObjectiveSense::Minimize, expr);
-
-        // let mut exprs = vec![LinearExpr::new(); target.len()];
-
-        // for (x, indices) in indices_list.iter().enumerate() {
-        //     for idx in indices {
-        //         exprs[*idx].add_term(variables[x].clone(), 1f64);
-        //     }
-        // }
-
-        // for (i, expr) in exprs.into_iter().enumerate() {
-        //     model.add_constraint(expr, ConstraintSense::Equal, target[i] as f64);
-        // }
-
-        // model.solve();
-
-        // println!("{}", model.get_solution());
-    }
-}
-
-#[test]
 fn part2_z3() {
     let mut total = 0;
     for (target, indices_list) in input2() {
@@ -353,366 +316,366 @@ fn part2_z3() {
         total += minimum;
     }
 
-    assert_eq!(0, total);
+    assert_eq!(18273, total);
 }
 
-#[test]
-fn part2_two_phase() {
-    let mut total = 0f64;
-    for (target, indices_list) in input2() {
-        // form system vectors and dedup
-        let mut system_vecs = vec![vec![0f64; indices_list.len() + 1]; target.len()];
-        for (i, n) in target.iter().enumerate() {
-            *system_vecs[i].last_mut().unwrap() = *n as f64;
-        }
+// #[test]
+// fn part2_two_phase() {
+//     let mut total = 0f64;
+//     for (target, indices_list) in input2() {
+//         // form system vectors and dedup
+//         let mut system_vecs = vec![vec![0f64; indices_list.len() + 1]; target.len()];
+//         for (i, n) in target.iter().enumerate() {
+//             *system_vecs[i].last_mut().unwrap() = *n as f64;
+//         }
 
-        for (col, indices) in indices_list.iter().enumerate() {
-            for idx in indices {
-                system_vecs[*idx][col] = 1f64;
-            }
-        }
+//         for (col, indices) in indices_list.iter().enumerate() {
+//             for idx in indices {
+//                 system_vecs[*idx][col] = 1f64;
+//             }
+//         }
 
-        // let mut system_vecs = system_vecs.into_iter().to_set().into_iter().to_vec();
-        // system_vecs.sort_by_cached_key(|v| *v.last().unwrap());
+//         // let mut system_vecs = system_vecs.into_iter().to_set().into_iter().to_vec();
+//         // system_vecs.sort_by_cached_key(|v| *v.last().unwrap());
 
-        let target: Vec<f64> = system_vecs.iter().map(|v| *v.last().unwrap() as f64).collect();
-        let constraints: Vec<Vec<f64>> = system_vecs.iter().map(|v| v[..v.len() - 1].iter().cloned().collect()).collect();
+//         let target: Vec<f64> = system_vecs.iter().map(|v| *v.last().unwrap() as f64).collect();
+//         let constraints: Vec<Vec<f64>> = system_vecs.iter().map(|v| v[..v.len() - 1].iter().cloned().collect()).collect();
 
-        let solver = SimpleSimplex::new(target, constraints);
-        let answer = solver.solve();
-        println!("{}", answer);
-        println!("");
+//         let solver = SimpleSimplex::new(target, constraints);
+//         let answer = solver.solve();
+//         println!("{}", answer);
+//         println!("");
 
-        total += answer;
-    }
+//         total += answer;
+//     }
 
-    assert_eq!(0f64, total);
-}
+//     assert_eq!(0f64, total);
+// }
 
-struct SimpleSimplex {
-    target: Vec<f64>,
-    constraints: Vec<Vec<f64>>,
-    mat: Vec<Vec<f64>>,
+// struct SimpleSimplex {
+//     _target: Vec<f64>,
+//     _constraints: Vec<Vec<f64>>,
+//     mat: Vec<Vec<f64>>,
 
-    // the current basic variable index for each row of the tableauf
-    // i.e. basics[0] is the idx of the variable correspodning to the firs equation, which is row 1 of the matrix
-    basics: Vec<usize>,
-    num_unknowns: usize,
-    num_artificial: usize,
-}
+//     // the current basic variable index for each row of the tableauf
+//     // i.e. basics[0] is the idx of the variable correspodning to the firs equation, which is row 1 of the matrix
+//     basics: Vec<usize>,
+//     num_unknowns: usize,
+//     num_artificial: usize,
+// }
 
-impl SimpleSimplex {
-    fn new(target: Vec<f64>, constraint_expressions: Vec<Vec<f64>>) -> Self {
-        println!("target: {:?}", target);
-        println!("constraints: {:?}", constraint_expressions);
+// impl SimpleSimplex {
+//     fn new(target: Vec<f64>, constraint_expressions: Vec<Vec<f64>>) -> Self {
+//         println!("target: {:?}", target);
+//         println!("constraints: {:?}", constraint_expressions);
 
-        // create the tableau
+//         // create the tableau
 
-        let num_unknowns = constraint_expressions[0].len();
-        let num_constraints = constraint_expressions.len();
+//         let num_unknowns = constraint_expressions[0].len();
+//         let num_constraints = constraint_expressions.len();
 
-        // we will have 1 row for the objective and 1 row each for the constraint expressions
-        let rows = 1 + constraint_expressions.len();
+//         // we will have 1 row for the objective and 1 row each for the constraint expressions
+//         let rows = 1 + constraint_expressions.len();
 
-        // we will have 1 col for Z, a column for each variable, a column for each artifical variable (equal to number of constraints), and a column for b
-        let cols = 1 + constraint_expressions[0].len() + constraint_expressions.len() + 1;
+//         // we will have 1 col for Z, a column for each variable, a column for each artifical variable (equal to number of constraints), and a column for b
+//         let cols = 1 + constraint_expressions[0].len() + constraint_expressions.len() + 1;
 
-        let mut matrix = vec![vec![0f64; cols]; rows];
+//         let mut matrix = vec![vec![0f64; cols]; rows];
 
-        // we will always set up to solve Minimize Z = SUM(x0..x(n -1)) where n is the number of unknowns
-        // our contraints are always = target[i] where i is the index of the constraint expression
-        // we will do this by setting up a phase one problem Min Z = sum(xn .. xm) where m - n is the number of constraints and therefore the number of artifical variables
-        matrix[0][0] = -1f64;
-        for i in 0..num_constraints {
-            matrix[0][1 + num_unknowns + i] = 1f64;
-        }
+//         // we will always set up to solve Minimize Z = SUM(x0..x(n -1)) where n is the number of unknowns
+//         // our contraints are always = target[i] where i is the index of the constraint expression
+//         // we will do this by setting up a phase one problem Min Z = sum(xn .. xm) where m - n is the number of constraints and therefore the number of artifical variables
+//         matrix[0][0] = -1f64;
+//         for i in 0..num_constraints {
+//             matrix[0][1 + num_unknowns + i] = 1f64;
+//         }
 
-        // fill out the constraint rows
-        for (j, constraint) in constraint_expressions.iter().enumerate() {
+//         // fill out the constraint rows
+//         for (j, constraint) in constraint_expressions.iter().enumerate() {
 
-            // constraint coefficients
-            for (i, n) in constraint.iter().enumerate() {
-                matrix[1 + j][1 + i] = *n as f64;
-            }
+//             // constraint coefficients
+//             for (i, n) in constraint.iter().enumerate() {
+//                 matrix[1 + j][1 + i] = *n as f64;
+//             }
 
-            // artifical variable coefficient
-            matrix[1 + j][1 + num_unknowns + j] = 1f64;
+//             // artifical variable coefficient
+//             matrix[1 + j][1 + num_unknowns + j] = 1f64;
             
-            // b value
-            matrix[1 + j][1 + num_unknowns + num_constraints] = target[j];
-        }
+//             // b value
+//             matrix[1 + j][1 + num_unknowns + num_constraints] = target[j];
+//         }
 
-        // initial basic variables are all the artifical variables
-        let mut basics = vec![0; num_constraints];
-        for i in 0 .. num_constraints {
-            basics[i] = num_unknowns + i;
-        }
+//         // initial basic variables are all the artifical variables
+//         let mut basics = vec![0; num_constraints];
+//         for i in 0 .. num_constraints {
+//             basics[i] = num_unknowns + i;
+//         }
 
-        let mut solver = Self {
-            target,
-            constraints: constraint_expressions,
-            mat: matrix,
-            basics,
-            num_unknowns,
-            num_artificial: num_constraints,
-        };
-        solver.print();
+//         let mut solver = Self {
+//             _target: target,
+//             _constraints: constraint_expressions,
+//             mat: matrix,
+//             basics,
+//             num_unknowns,
+//             num_artificial: num_constraints,
+//         };
+//         solver.print();
 
-        solver.remove_basic_from_objective();
+//         solver.remove_basic_from_objective();
 
-        solver.print();
+//         solver.print();
 
-        solver
-    }
+//         solver
+//     }
 
-    fn solve(mut self) -> f64 {
-        // first phase
-        //println!("phase one");
-        self.solve_impl(1);
+//     fn solve(mut self) -> f64 {
+//         // first phase
+//         //println!("phase one");
+//         self.solve_impl(1);
 
-        // // check if artifical varialbes remain in basis
-        // let artificials_in_basis = self.basics.iter().copied().filter(|b| *b >= self.num_unknowns).to_vec();
-        // if artificials_in_basis.len() > 0 {
-        //     for a in artificials_in_basis
+//         // // check if artifical varialbes remain in basis
+//         // let artificials_in_basis = self.basics.iter().copied().filter(|b| *b >= self.num_unknowns).to_vec();
+//         // if artificials_in_basis.len() > 0 {
+//         //     for a in artificials_in_basis
 
-        //     println!("artifical variables in basis, assume we are optimal as idk wtf else to do");
-        //     return self.mat[1..].iter().map(|v| v.last().unwrap()).sum();
-        // }
-        let mut idx = 0;
-        while idx < self.basics.len() {
-            let basic = self.basics[idx];
-            if basic >= self.num_unknowns {
-                // basic is artifical
-                if self.mat[idx + 1][1 .. self.num_unknowns + 1].iter().all(|n| *n == 0f64) {
-                    // basic is redundant
-                    println!("removing redundant contraint from basis: {}", self.get_var_name(basic));
-                    self.basics.remove(idx);
-                    self.mat.remove(idx + 1);
-                    continue;
-                }
-                else {
-                    println!("pivoting out artificial");
-                    let mut pivot_idx = 0;
-                    for i in 1 .. 1 + self.num_unknowns {
-                        if self.mat[idx + 1][i] != 0f64 {
-                            pivot_idx = i;
-                            break;
-                        }
-                    }
+//         //     println!("artifical variables in basis, assume we are optimal as idk wtf else to do");
+//         //     return self.mat[1..].iter().map(|v| v.last().unwrap()).sum();
+//         // }
+//         let mut idx = 0;
+//         while idx < self.basics.len() {
+//             let basic = self.basics[idx];
+//             if basic >= self.num_unknowns {
+//                 // basic is artifical
+//                 if self.mat[idx + 1][1 .. self.num_unknowns + 1].iter().all(|n| *n == 0f64) {
+//                     // basic is redundant
+//                     println!("removing redundant contraint from basis: {}", self.get_var_name(basic));
+//                     self.basics.remove(idx);
+//                     self.mat.remove(idx + 1);
+//                     continue;
+//                 }
+//                 else {
+//                     println!("pivoting out artificial");
+//                     let mut pivot_idx = 0;
+//                     for i in 1 .. 1 + self.num_unknowns {
+//                         if self.mat[idx + 1][i] != 0f64 {
+//                             pivot_idx = i;
+//                             break;
+//                         }
+//                     }
 
-                    if pivot_idx == 0 {
-                        panic!("unable to pivot artifical out")
-                    }
+//                     if pivot_idx == 0 {
+//                         panic!("unable to pivot artifical out")
+//                     }
 
-                    for j in 0..self.mat.len() {
-                        if j == idx + 1 { continue; }
-                        if self.mat[j][pivot_idx] == 0f64 { continue; }
+//                     for j in 0..self.mat.len() {
+//                         if j == idx + 1 { continue; }
+//                         if self.mat[j][pivot_idx] == 0f64 { continue; }
 
-                        self.reduce_row(j, idx + 1, pivot_idx);
-                    }
-                    self.basics[idx] = pivot_idx - 1;
+//                         self.reduce_row(j, idx + 1, pivot_idx);
+//                     }
+//                     self.basics[idx] = pivot_idx - 1;
 
-                }
-            }
-            idx += 1;
-        }
+//                 }
+//             }
+//             idx += 1;
+//         }
 
-        //println!("phase two");
+//         //println!("phase two");
 
-        // remove artificals
-        for v in self.mat.iter_mut() {
-            for _ in 0 .. self.num_artificial {
-                v.remove(1 + self.num_unknowns);
-            }
-        }
-        self.num_artificial = 0;
+//         // remove artificals
+//         for v in self.mat.iter_mut() {
+//             for _ in 0 .. self.num_artificial {
+//                 v.remove(1 + self.num_unknowns);
+//             }
+//         }
+//         self.num_artificial = 0;
 
-        // restore original objective function
-        for i in 0..self.num_unknowns {
-            self.mat[0][1 + i] = 1f64;
-        }
+//         // restore original objective function
+//         for i in 0..self.num_unknowns {
+//             self.mat[0][1 + i] = 1f64;
+//         }
 
-        self.print();
-        self.remove_basic_from_objective();
-        self.print();
+//         self.print();
+//         self.remove_basic_from_objective();
+//         self.print();
 
-        self.solve_impl(2);
+//         self.solve_impl(2);
         
-        *self.mat[0].last().unwrap() / self.mat[0][0]
-    }
+//         *self.mat[0].last().unwrap() / self.mat[0][0]
+//     }
 
-    fn solve_impl(&mut self, phase: usize) {
-        while let Some(pivot) = self.find_pivot() {
-            if phase == 2 {
-                println!("found pivot in phase 2");
-            }
+//     fn solve_impl(&mut self, phase: usize) {
+//         while let Some(pivot) = self.find_pivot() {
+//             if phase == 2 {
+//                 println!("found pivot in phase 2");
+//             }
 
-            // println!("pivot column: {}", pivot.x);
-            // println!("pivot row: {}", pivot.y);
+//             // println!("pivot column: {}", pivot.x);
+//             // println!("pivot row: {}", pivot.y);
 
-            let pivot_val = self.mat[pivot.y][pivot.x];
-            //println!("pivot val: {}", pivot_val);
+//             let _pivot_val = self.mat[pivot.y][pivot.x];
+//             //println!("pivot val: {}", pivot_val);
 
-            let entering_variable = pivot.x - 1;
-            //println!("entering variable: {}", self.get_var_name(entering_variable));
+//             let _entering_variable = pivot.x - 1;
+//             //println!("entering variable: {}", self.get_var_name(entering_variable));
             
-            let leaving = self.basics[pivot.y - 1];
-            //println!("leaving variable: {}", self.get_var_name(leaving));
+//             let _leaving = self.basics[pivot.y - 1];
+//             //println!("leaving variable: {}", self.get_var_name(leaving));
 
-            self.basics[pivot.y - 1] = pivot.x - 1;
+//             self.basics[pivot.y - 1] = pivot.x - 1;
 
-            for j in 0 .. self.mat.len() {
-                if j == pivot.y { continue; }
+//             for j in 0 .. self.mat.len() {
+//                 if j == pivot.y { continue; }
 
-                if self.mat[j][pivot.x] != 0f64 {
-                    self.reduce_row(j, pivot.y, pivot.x);
-                }
-            }
+//                 if self.mat[j][pivot.x] != 0f64 {
+//                     self.reduce_row(j, pivot.y, pivot.x);
+//                 }
+//             }
 
-            self.print();
-        }
-    }
+//             self.print();
+//         }
+//     }
 
-    fn find_pivot(&self) -> Option<Vec2us> {
-        let mut min_coefficient = 0f64;
-        let mut min_idx = 0;
-        for (i, n) in self.mat[0].iter().enumerate() {
-            if i == 0 || i == self.mat[0].len() - 1 {
-                continue;
-            }
+//     fn find_pivot(&self) -> Option<Vec2us> {
+//         let mut min_coefficient = 0f64;
+//         let mut min_idx = 0;
+//         for (i, n) in self.mat[0].iter().enumerate() {
+//             if i == 0 || i == self.mat[0].len() - 1 {
+//                 continue;
+//             }
 
-            if self.basics.contains(&(i - 1)) { continue; }
+//             if self.basics.contains(&(i - 1)) { continue; }
 
-            if *n < min_coefficient {
-                min_coefficient = *n;
-                min_idx = i;
-            }
-        }
+//             if *n < min_coefficient {
+//                 min_coefficient = *n;
+//                 min_idx = i;
+//             }
+//         }
 
-        if min_coefficient < 0f64 {
-            let mut min_ratio = f64::MAX;
-            let mut min_row_idx = 0;
+//         if min_coefficient < 0f64 {
+//             let mut min_ratio = f64::MAX;
+//             let mut min_row_idx = 0;
 
-            for j in 1 .. self.mat.len() {
-                if self.mat[j][min_idx] > 0f64 {
-                    let ratio = *self.mat[j].last().unwrap() as f64 / self.mat[j][min_idx] as f64;
-                    if ratio < min_ratio {
-                        min_ratio = ratio;
-                        min_row_idx = j;
-                    }
-                }
-            }
+//             for j in 1 .. self.mat.len() {
+//                 if self.mat[j][min_idx] > 0f64 {
+//                     let ratio = *self.mat[j].last().unwrap() as f64 / self.mat[j][min_idx] as f64;
+//                     if ratio < min_ratio {
+//                         min_ratio = ratio;
+//                         min_row_idx = j;
+//                     }
+//                 }
+//             }
 
-            if min_row_idx == 0 {
-                panic!("couldn't find pivot");
-            }
+//             if min_row_idx == 0 {
+//                 panic!("couldn't find pivot");
+//             }
 
-            return Some(Vec2us::new(min_idx, min_row_idx));
-        }
+//             return Some(Vec2us::new(min_idx, min_row_idx));
+//         }
 
-        None
-    }
+//         None
+//     }
 
-    fn remove_basic_from_objective(&mut self) {
-        // juts assume this will work, panic on weird stuff, and come back later
+//     fn remove_basic_from_objective(&mut self) {
+//         // juts assume this will work, panic on weird stuff, and come back later
 
-        for b_idx in 0 .. self.basics.len() {
-            // offset to get past z column
-            let basic = self.basics[b_idx] + 1;
+//         for b_idx in 0 .. self.basics.len() {
+//             // offset to get past z column
+//             let basic = self.basics[b_idx] + 1;
 
-            // idk how to deal with artificals remaining in the basis
-            if basic >= self.mat[0].len() {
-                continue;
-            }
+//             // idk how to deal with artificals remaining in the basis
+//             if basic >= self.mat[0].len() {
+//                 continue;
+//             }
             
-            if self.mat[0][basic] != 0f64 {
-                // find a row that is non-zero in the basic column, and reduce the objective row by it
-                for j in 1..self.mat.len() {
-                    if self.mat[j][basic] != 0f64 {
-                        self.reduce_row(0, j, basic);
-                        break;
-                    }
-                }
-            }
-        }
+//             if self.mat[0][basic] != 0f64 {
+//                 // find a row that is non-zero in the basic column, and reduce the objective row by it
+//                 for j in 1..self.mat.len() {
+//                     if self.mat[j][basic] != 0f64 {
+//                         self.reduce_row(0, j, basic);
+//                         break;
+//                     }
+//                 }
+//             }
+//         }
 
-        for b in self.basics.iter().cloned() {
-            let b = b + 1;
+//         for b in self.basics.iter().cloned() {
+//             let b = b + 1;
 
-            // idk how to deal with artificals remaining in the basis
-            if b >= self.mat[0].len() {
-                continue;
-            }
+//             // idk how to deal with artificals remaining in the basis
+//             if b >= self.mat[0].len() {
+//                 continue;
+//             }
 
-            if self.mat[0][b] != 0f64 {
-                panic!("failed to reduce objective function");
-            }
-        }
-    }
+//             if self.mat[0][b] != 0f64 {
+//                 panic!("failed to reduce objective function");
+//             }
+//         }
+//     }
 
-    fn reduce_row(&mut self, to_reduce_idx: usize, src_idx: usize, col_idx: usize) {
-        let pivot_val = self.mat[src_idx][col_idx];
+//     fn reduce_row(&mut self, to_reduce_idx: usize, src_idx: usize, col_idx: usize) {
+//         let pivot_val = self.mat[src_idx][col_idx];
 
-        self.mul_row(src_idx, 1f64 / pivot_val);
+//         self.mul_row(src_idx, 1f64 / pivot_val);
 
-        let mul = self.mat[to_reduce_idx][col_idx];
-        self.add_rows(src_idx, to_reduce_idx, -mul);
-    }
+//         let mul = self.mat[to_reduce_idx][col_idx];
+//         self.add_rows(src_idx, to_reduce_idx, -mul);
+//     }
 
-    fn add_rows(&mut self, src_row: usize, dst_row: usize, multi: f64) {
-        let [src, dst] = self.mat.get_disjoint_mut([src_row, dst_row]).unwrap();
-        for (src_n, dst_n) in src.iter_mut().zip(dst.iter_mut()) {
-            *dst_n += *src_n * multi;
-        }
-    }
+//     fn add_rows(&mut self, src_row: usize, dst_row: usize, multi: f64) {
+//         let [src, dst] = self.mat.get_disjoint_mut([src_row, dst_row]).unwrap();
+//         for (src_n, dst_n) in src.iter_mut().zip(dst.iter_mut()) {
+//             *dst_n += *src_n * multi;
+//         }
+//     }
 
-    fn mul_row(&mut self, row: usize, mul: f64) {
-        for n in self.mat[row].iter_mut() {
-            n.mul_assign(mul);
-        }
-    }
+//     fn mul_row(&mut self, row: usize, mul: f64) {
+//         for n in self.mat[row].iter_mut() {
+//             n.mul_assign(mul);
+//         }
+//     }
 
-    fn get_var_name(&self, idx: usize) -> String {
-        const AUG: &str = "A";
+//     fn get_var_name(&self, idx: usize) -> String {
+//         const AUG: &str = "A";
 
-        if idx >= self.num_unknowns {
-            format!("{}x{}", AUG, idx)
-        } else {
-            format!("x{}", idx)
-        }
-    }
+//         if idx >= self.num_unknowns {
+//             format!("{}x{}", AUG, idx)
+//         } else {
+//             format!("x{}", idx)
+//         }
+//     }
 
-    fn print(&self) {
-        //return;
-        let w = 8;
-        let p = 1;
+//     fn print(&self) {
+//         //return;
+//         let w = 8;
+//         let p = 1;
 
-        print!("{:w$}", "");
-        print!("{:>w$}", "Z");
+//         print!("{:w$}", "");
+//         print!("{:>w$}", "Z");
 
-        for i in 0 .. self.num_unknowns {
-            print!("{:>w$}", format!("x{}", i));
-        }
+//         for i in 0 .. self.num_unknowns {
+//             print!("{:>w$}", format!("x{}", i));
+//         }
 
-        for i in 0 .. self.num_artificial {
-            print!("{:>w$}", format!("Ax{}", self.num_unknowns + i));
-        }
+//         for i in 0 .. self.num_artificial {
+//             print!("{:>w$}", format!("Ax{}", self.num_unknowns + i));
+//         }
 
-        print!("{:>w$}", "b");
+//         print!("{:>w$}", "b");
 
-        println!();
-        for (j, row) in self.mat.iter().enumerate() {
-            if j == 0 {
-                print!("{:>w$}", "Z");
-            } else {
-                let basic = self.basics[j - 1];
-                print!("{:>w$}", self.get_var_name(basic));
-            }
-            for n in row.iter() {
-                print!("{:>w$.p$}", n);
-            }
-            println!();
-        }
-        println!();
-    }
-}
+//         println!();
+//         for (j, row) in self.mat.iter().enumerate() {
+//             if j == 0 {
+//                 print!("{:>w$}", "Z");
+//             } else {
+//                 let basic = self.basics[j - 1];
+//                 print!("{:>w$}", self.get_var_name(basic));
+//             }
+//             for n in row.iter() {
+//                 print!("{:>w$.p$}", n);
+//             }
+//             println!();
+//         }
+//         println!();
+//     }
+// }

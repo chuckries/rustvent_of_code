@@ -124,6 +124,12 @@ where
     }
 }
 
+impl<T, P: Ord> FromIterator<(T, P)> for PriorityQueue<T, P> {
+    fn from_iter<I: IntoIterator<Item = (T, P)>>(iter: I) -> Self {
+        PriorityQueue::from_vec(iter.into_iter().collect())
+    }
+}
+
 pub struct IntoIterSorted<T, P> {
     heap: BinaryHeap<Wrapper<T, P>>
 }

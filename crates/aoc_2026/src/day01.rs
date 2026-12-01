@@ -1,28 +1,32 @@
-use std::{cmp::Ordering, collections::HashMap};
+use std::{cmp::Reverse, collections::HashMap};
 
-use aoc_common::{IteratorExt, file_lines_as};
+use aoc_common::{IteratorExt, PriorityQueue, file_lines_as};
 
 fn input() -> HashMap<i32, i32> {
     file_lines_as("inputs/day01.txt").counts()
 }
 
-fn solve(cmp: fn(&i32, &i32) -> Ordering) -> i32 {
+fn solve<F, TOrd>(map: F) -> i32 
+    where F: Fn(i32) -> TOrd, TOrd: Ord
+{
     input()
         .into_iter()
-        .sorted_by(|(_, lhs), (_, rhs)| cmp(lhs, rhs))
-        .map(|(k, _)| k)
+        .map(|(k, v)| (k, map(v)))
+        .collect::<PriorityQueue<_, _>>()
+        .into_iter_sorted()
         .take(3)
+        .map(|(k, _)| k)
         .product()
 }
 
 #[test]
 fn part1() {
-    let answer = solve(|lhs, rhs| rhs.cmp(lhs));
+    let answer = solve(|v| Reverse(v));
     assert_eq!(118738980, answer);
 }
 
 #[test]
 fn part2() {
-    let answer = solve(i32::cmp);
+    let answer = solve(|v| v);
     assert_eq!(151461720, answer);
 }

@@ -2,6 +2,7 @@
 // panics if PartialOrd fails
 // this is good for f32, f64 in sorting scenarios
 #[derive(Copy, Clone)]
+#[repr(transparent)]
 pub struct OrdWrapper<T>(pub T);
 
 impl<T: PartialEq> PartialEq for OrdWrapper<T> {
@@ -40,6 +41,6 @@ impl<T: PartialOrd> PartialOrd for OrdWrapper<T> {
 
 impl<T: PartialOrd> Ord for OrdWrapper<T> {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
-        self.partial_cmp(&other).unwrap()
+        self.partial_cmp(&other).expect("cmp failed")
     }
 }

@@ -1,6 +1,10 @@
-use std::{backtrace, collections::HashMap, hash::Hash};
+use std::{collections::HashMap};
 
 use aoc_common::{IteratorExt, file_string};
+
+fn input() -> Vec<u8> {
+    file_string("inputs/day02.txt").into_bytes()
+}
 
 fn char_to_num(c: u8) -> i32 {
     match c {
@@ -14,44 +18,27 @@ fn char_to_num(c: u8) -> i32 {
     }
 }
 
-fn input() -> Vec<u8> {
-    file_string("inputs/day02.txt").into_bytes()
-}
-
 #[test]
 fn part1() {
-    let mut total = 0;
-    let mut current = char_to_num(b'r');
+    let answer = input()
+        .into_iter()
+        .fold((0, char_to_num(b'r')), |(total, prev), curr| {
+            let idx = char_to_num(curr);
+            let mut delta = idx - prev;
+            if delta <= 0 {
+                delta += 6;
+            }
+            (total + delta, idx)
+        })
+        .0;
 
-    for c in input() {
-        let num = char_to_num(c);
-        let mut delta = num - current;
-        if delta <= 0 {
-            delta += 6;
-        }
-        total += delta;
-        current = num;
-    }
-
-    assert_eq!(3958, total);
-}
-
-fn next(c: u8) -> u8 {
-    match c {
-        b'r' => b'v',
-        b'o' => b'r',
-        b'y' => b'o',
-        b'g' => b'y',
-        b'b' => b'g',
-        b'v' => b'b',
-        _ => panic!(),
-    }
+    assert_eq!(3958, answer);
 }
 
 #[test]
 fn part2() {
-    let mut counts: HashMap<u8, i32> = input().into_iter().counts();
-    let mut current = b'r';
+    let mut counts: HashMap<i32, i32> = input().into_iter().map(char_to_num).counts();
+    let mut current = char_to_num(b'r');
 
     let mut total = 0;
     'outer: loop {
@@ -65,7 +52,10 @@ fn part2() {
                 }
             }
 
-            cand = next(cand);
+            cand -= 1;
+            if cand < 0 {
+                cand += 6;
+            }
             delta -= 1;
 
             if cand == current {

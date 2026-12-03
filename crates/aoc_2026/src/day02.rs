@@ -1,4 +1,4 @@
-use std::{collections::HashMap};
+use std::{cmp::Reverse, collections::HashMap};
 
 use aoc_common::{IteratorExt, file_string};
 
@@ -8,12 +8,12 @@ fn input() -> Vec<u8> {
 
 fn char_to_num(c: u8) -> i32 {
     match c {
-        b'r' => 0,
         b'o' => 1,
         b'y' => 2,
         b'g' => 3,
         b'b' => 4,
         b'v' => 5,
+        b'r' => 6,
         _ => panic!()
     }
 }
@@ -38,33 +38,15 @@ fn part1() {
 #[test]
 fn part2() {
     let mut counts: HashMap<i32, i32> = input().into_iter().map(char_to_num).counts();
-    let mut current = char_to_num(b'r');
-
     let mut total = 0;
-    'outer: loop {
-        let mut cand = current;
-        let mut delta = 6;
-        loop {
-            if let Some(count) = counts.get_mut(&cand) {
-                if *count > 0 {
-                    *count -= 1;
-                    break;
-                }
-            }
+    let mut previous = 6;
 
-            cand -= 1;
-            if cand < 0 {
-                cand += 6;
-            }
-            delta -= 1;
-
-            if cand == current {
-                break 'outer;
-            }
+    for (k, v) in counts.drain().sorted_by_key(|(k, _)| Reverse(*k)) {
+        total += k - previous + 6;
+        if v > 1 {
+            total += 6 * (v - 1);
         }
-
-        total += delta;
-        current = cand;
+        previous = k;
     }
 
     assert_eq!(6511, total);

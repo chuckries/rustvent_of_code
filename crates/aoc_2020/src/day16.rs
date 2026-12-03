@@ -90,7 +90,7 @@ fn part2() {
     }
 
     let mut map = map.into_iter().enumerate().collect::<Vec<_>>();
-    map.sort_by_cached_key(|i| i.1.iter().filter(|f| **f).count());
+    map.sort_by_key(|i| i.1.iter().filter(|f| **f).count());
 
     let mut orderered_params: Vec<Option<&Param>> = vec![None; params.len()];
 

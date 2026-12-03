@@ -8,7 +8,7 @@ fn input() -> Vec<Vec2u64>{
 
 fn get_merged() -> Vec<Vec2u64> {
     let mut ranges = input();
-    ranges.sort_by_cached_key(|r| r.x);
+    ranges.sort_by_key(|r| r.x);
 
     let mut ranges = ranges.into_iter();
     let mut merged = Vec::with_capacity(ranges.len());

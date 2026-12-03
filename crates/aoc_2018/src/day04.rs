@@ -85,7 +85,7 @@ fn input() -> Vec<(TimeStamp, Action)> {
 
 fn process_log() -> HashMap<usize, [u32; 60]> {
     let mut input = input();
-    input.sort_by_cached_key(|(t, _)| *t);
+    input.sort_by_key(|(t, _)| *t);
     let input = input;
 
     let mut guards: HashMap<usize, [u32; 60]> = HashMap::new();

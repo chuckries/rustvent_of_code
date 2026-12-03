@@ -2,12 +2,12 @@ use std::{ops::{Index, IndexMut}};
 
 use num_traits::{PrimInt};
 
-use crate::{Vec2, Vec2us, grid2::{grid2_enumerate::GridEnumerate, row::Row}};
+use crate::{Vec2, Vec2us, grid2::{enumerate::GridEnumerate, row::Row}};
 
 pub use builder::Grid2Builder;
 
 mod builder;
-mod grid2_enumerate;
+mod enumerate;
 mod row;
 
 #[derive(Clone, PartialEq, Eq)]
@@ -78,6 +78,14 @@ impl<T, U: PrimInt> Index<Vec2<U>> for Grid2<T> {
         } else {
             panic!("out of bounds")
         }
+    }
+}
+
+impl<T, U: PrimInt> Index<(U, U)> for Grid2<T> {
+    type Output = T;
+
+    fn index(&self, index: (U, U)) -> &Self::Output {
+        self.index(Vec2::new(index.0, index.1))
     }
 }
 

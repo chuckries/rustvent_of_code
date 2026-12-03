@@ -208,7 +208,7 @@ impl IntCode {
         self.input.push_back(val);
     }
 
-    pub fn add_input(&mut self, input: &[i64]) {
+    pub fn extend_input(&mut self, input: &[i64]) {
         self.input.extend(input.iter());
     }
 }

@@ -111,7 +111,7 @@ fn input() -> (IdMap, Vec<Gate>) {
 fn part1() {
     let (id_map, gates) = input();
 
-    let zs = id_map.iter().filter(|(name, _)| name.starts_with("z")).sorted_by_cached_key(|(name, _)| *name).map(|(_, idx)| {
+    let zs = id_map.iter().filter(|(name, _)| name.starts_with("z")).sorted_by_key(|(name, _)| *name).map(|(_, idx)| {
         gates[*idx].resolve(&gates)
     }).to_vec();
 

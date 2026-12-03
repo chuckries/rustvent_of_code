@@ -357,10 +357,12 @@ impl <T: PrimInt + std::fmt::Display> std::fmt::Display for Vec2<T> {
 }
 
 impl <T: PrimInt + Neg<Output = T>> Vec2<T> {
+    #[must_use]
     pub fn rotated_left(&self) -> Self {
         Self { x: self.y, y: -self.x }
     }
 
+    #[must_use]
     pub fn rotated_right(&self) -> Self {
         Self { x: -self.y, y: self. x }
     }

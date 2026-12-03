@@ -24,13 +24,15 @@ fn part1() {
             let a = points[i];
             let b = points[j];
 
-            if a.y == b.y {
-                let side = b.x - a.x;
+            if a.y != b.y {
+                break;
+            }
 
-                if a.y + side < map.height() as i32 {
-                    if map[(a.x, a.y + side)] == b'#' && map[(b.x, b.y + side)] == b'#' {
-                        total += 1;
-                    }
+            let side = b.x - a.x;
+
+            if a.y + side < map.height() as i32 {
+                if map[(a.x, a.y + side)] == b'#' && map[(b.x, b.y + side)] == b'#' {
+                    total += 1;
                 }
             }
         }
@@ -53,18 +55,19 @@ fn part2() {
                 continue;
             }
 
-            let delta = b - a;
-            let delta = delta.rotated_right();
-            let c_cand = b + delta;
-            if c_cand.is_in_bounds(map.dims().cast()) && map[c_cand] == b'#' {
-                let delta = delta.rotated_right();
-                let d_cand = c_cand + delta;
-                if d_cand.is_in_bounds(map.dims().cast()) && map[d_cand] == b'#' {
+            let mut delta = b - a;
+            delta.rotate_right();
+            let c = b + delta;
+            delta.rotate_right();
+            let d = c + delta;
+
+            let bounds = map.dims().cast();
+            if c.is_in_bounds(bounds) && d.is_in_bounds(bounds) &&
+                map[c] == b'#' && map[d] == b'#' {
                     total += 1;
-                }
             }
         }
     }
 
-    assert_eq!(1164 ,total);
+    assert_eq!(1164, total);
 }

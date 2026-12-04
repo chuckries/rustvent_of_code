@@ -58,14 +58,17 @@ fn part2() {
             let mut delta = b - a;
             delta.rotate_right();
             let c = b + delta;
+            if !map.get(c).is_some_and(|c| *c == b'#') {
+                continue;
+            }
+
             delta.rotate_right();
             let d = c + delta;
-
-            let bounds = map.dims().cast();
-            if c.is_in_bounds(bounds) && d.is_in_bounds(bounds) &&
-                map[c] == b'#' && map[d] == b'#' {
-                    total += 1;
+            if !map.get(d).is_some_and(|c| *c == b'#') {
+                continue;
             }
+                
+            total += 1;
         }
     }
 

@@ -23,12 +23,23 @@ impl<T> Grid2<T> {
         p.y * self.width() + p.x
     }
 
+    #[inline]
     pub fn width(&self) -> usize {
         self.width
     }
 
+    #[inline]
     pub fn height(&self) -> usize {
         self.height
+    }
+
+    pub fn get<U: PrimInt>(&self, pos: Vec2<U>) -> Option<&T> {
+        if pos.is_in_bounds(self.dims().cast()) {
+            let idx = self.pos_to_idx(pos.cast());
+            unsafe { Some(self.buffer.get_unchecked(idx)) }
+        } else {
+            None
+        }
     }
 
     pub fn dims(&self) -> Vec2us {

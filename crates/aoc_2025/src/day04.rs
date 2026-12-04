@@ -1,10 +1,10 @@
-use aoc_common::{Grid, Vec2us};
+use aoc_common::{Grid2, Grid2Builder, Vec2us};
 
-fn input() -> Grid<u8> {
-    Grid::file_as_grid("inputs/day04.txt", &mut |b, _| b)
+fn input() -> Grid2<u8> {
+    Grid2Builder::from_file_as_bytes("inputs/day04.txt")
 }
 
-fn find_available(map: &Grid<u8>) -> Vec<Vec2us> {
+fn find_available(map: &Grid2<u8>) -> Vec<Vec2us> {
         map.enumerate().filter_map(|(p, c)| {
         if *c == b'@' {
             let count = map.surrounding(p).filter(|c| **c == b'@').count();

@@ -77,6 +77,15 @@ impl<T> Grid2<T> {
     pub fn enumerate(&self) -> GridEnumerate<'_, T> {
         GridEnumerate::new(self.buffer.as_slice(), self.dims())
     }
+
+    pub fn surrounding<U: PrimInt>(&self, p: Vec2<U>) -> impl Iterator<Item = &T> {
+        let p = p.cast::<usize>();
+        if !self.contains_pos(p) {
+            panic!("oob");
+        }
+
+        p.surrouding_bounded(&self.dims()).map(|s| &self[s])
+    }
 }
 
 impl<T, U: PrimInt> Index<Vec2<U>> for Grid2<T> {

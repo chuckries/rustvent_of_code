@@ -4,9 +4,8 @@ fn input() -> Vec<Vec<u8>> {
     file_lines("inputs/day04.txt").map(|l| l.into_bytes()).collect()
 }
 
-fn check_instruction(cand: &[u8], target: &[u8]) -> Option<Vec<u8>> {
+fn check_code(cand: &[u8], target: &[u8]) -> Option<Vec<u8>> {
     let mut cand = cand.to_vec();
-
     let mut idx = 0;
     'outer: loop {
         for c in cand.iter_mut() {
@@ -29,36 +28,27 @@ fn check_instruction(cand: &[u8], target: &[u8]) -> Option<Vec<u8>> {
     Some(cand)
 }
 
-#[test]
-fn part1() {
-    let mut total = 0;
-    for s in input() {
-        for i in 1 ..= s.len() {
-            let cand = &s[0..i];
-            if check_instruction(cand, &s).is_some() {
-                total += i;
-                break;
+fn solve(codes: &[Vec<u8>]) -> usize {
+    codes.iter().map(|c| {
+        for i in 1 .. c.len() {
+            if check_code(&c[0..i], &c).is_some() {
+                return i;
             }
         }
-    }
 
-    assert_eq!(8078, total);
+        c.len()
+    }).sum()
+}
+
+#[test]
+fn part1() {
+    let answer = solve(&input());
+    assert_eq!(8078, answer);
 }
 
 #[test]
 fn part2() {
-    let s = input().into_iter().reduce(|mut acc, v| {
-        acc.extend(v.into_iter());
-        acc
-    }).unwrap();
-
-    let mut answer = 0;
-    for i in 1..=s.len() {
-        if check_instruction(&s[0..i], &s).is_some() {
-            answer = i;
-            break;
-        }
-    }
-
+    let code = input().into_iter().flatten().collect();
+    let answer = solve(&[code]);
     assert_eq!(1857, answer);
 }

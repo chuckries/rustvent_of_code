@@ -4,8 +4,7 @@ fn input() -> Vec<Vec<u8>> {
     file_lines("inputs/day04.txt").map(|l| l.into_bytes()).collect()
 }
 
-fn check_code(cand: &[u8], target: &[u8]) -> Option<Vec<u8>> {
-    let mut cand = cand.to_vec();
+fn check_code(cand: &mut [u8], target: &[u8]) -> bool {
     let mut idx = 0;
     'outer: loop {
         for c in cand.iter_mut() {
@@ -15,9 +14,9 @@ fn check_code(cand: &[u8], target: &[u8]) -> Option<Vec<u8>> {
 
             if *c != target[idx] {
                 if *c == b'?' {
-                    *c = target[idx]
+                    *c = target[idx];
                 } else if target[idx] != b'?' {
-                    return None
+                    return false;
                 }
             }
 
@@ -25,13 +24,17 @@ fn check_code(cand: &[u8], target: &[u8]) -> Option<Vec<u8>> {
         }
     }
 
-    Some(cand)
+    true
 }
 
 fn solve(codes: &[Vec<u8>]) -> usize {
+    let mut buffer: Vec<u8> = Vec::new();
     codes.iter().map(|c| {
+        buffer.resize(c.len(), 0);
         for i in 1 .. c.len() {
-            if check_code(&c[0..i], &c).is_some() {
+            buffer.clear();
+            buffer.extend_from_slice(&c[0..i]);
+            if check_code(&mut buffer, &c) {
                 return i;
             }
         }

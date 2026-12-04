@@ -1,6 +1,6 @@
 use std::collections::{VecDeque, HashMap, HashSet};
 
-use aoc_common::{Grid, IteratorExt, Vec2us};
+use aoc_common::{Grid2, Grid2Builder, IteratorExt, Vec2us};
 
 #[derive(Copy, Clone, PartialEq, Eq)]
 enum Cell {
@@ -17,7 +17,7 @@ struct Adj {
     keys_required: u32
 }
 
-type Map = Grid<Cell>;
+type Map = Grid2<Cell>;
 type Graph = Vec<Vec<Adj>>;
 
 struct Maze {
@@ -158,7 +158,7 @@ impl Maze {
 }
 
 fn parse_map() -> Map {
-    Map::file_as_grid("inputs/day18.txt", &mut |b, _| {
+    Grid2Builder::from_file_as("inputs/day18.txt", |b| {
         match b {
             b'@' => Cell::Entry,
             b'#' => Cell::Wall,

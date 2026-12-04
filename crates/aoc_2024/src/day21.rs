@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use aoc_common::{file_lines, Grid, PriorityQueue, Vec2i32};
+use aoc_common::{Grid2, Grid2Builder, PriorityQueue, Vec2i32, file_lines};
 
 const DIRS: [(Vec2i32, u8); 4] = [
     (Vec2i32::new( 0,  1), b'v'),
@@ -9,8 +9,8 @@ const DIRS: [(Vec2i32, u8); 4] = [
     (Vec2i32::new( 0, -1), b'^'),
 ];
 
-fn num_pad() -> Grid<u8> {
-    Grid::new(vec![
+fn num_pad() -> Grid2 {
+    Grid2Builder::from_2d_vec(vec![
         vec![b'7', b'8', b'9'],
         vec![b'4', b'5', b'6'],
         vec![b'1', b'2', b'3'],
@@ -18,8 +18,8 @@ fn num_pad() -> Grid<u8> {
     ])
 }
 
-fn dir_pad() -> Grid<u8> {
-    Grid::new(vec![
+fn dir_pad() -> Grid2 {
+    Grid2Builder::from_2d_vec(vec![
         vec![   0, b'^', b'A'],
         vec![b'<', b'v', b'>'],
     ])
@@ -39,7 +39,7 @@ struct Search {
     keys: i64,
 }
 
-fn calc_output_keystrokes(map: &Grid<u8>, input_keystrokes: &KeyMap) -> KeyMap {
+fn calc_output_keystrokes(map: &Grid2, input_keystrokes: &KeyMap) -> KeyMap {
     let mut outputs = KeyMap::new();
 
     for (ouptut_pos, output_key) in map.enumerate() {
@@ -80,7 +80,7 @@ fn calc_output_keystrokes(map: &Grid<u8>, input_keystrokes: &KeyMap) -> KeyMap {
 
                 for (dir, dir_char) in DIRS {
                     let adj = current.pos + dir;
-                    if !adj.is_in_bounds(map.bounds().cast()) || map[adj] == 0 || visisted.contains(&(adj, dir_char, false)) {
+                    if !adj.is_in_bounds(map.dims().cast()) || map[adj] == 0 || visisted.contains(&(adj, dir_char, false)) {
                         continue;
                     }
 

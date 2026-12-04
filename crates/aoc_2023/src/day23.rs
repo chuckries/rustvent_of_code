@@ -1,11 +1,11 @@
 use std::collections::VecDeque;
 
-use aoc_common::{Grid, IteratorExt, Vec2i32};
+use aoc_common::{Grid2, Grid2Builder, IteratorExt, Vec2i32};
 
-type Map = Grid<char>;
+type Map = Grid2;
 
 fn input() -> Map {
-    Map::file_as_grid("inputs/day23.txt", &mut |b, _| b as char)
+    Grid2Builder::from_file("inputs/day23.txt")
 }
 
 #[test]
@@ -33,11 +33,11 @@ fn part1() {
             let adj = p + dir;
 
             let c = map[adj];
-            if c == '.' || 
-                (c == '<' && dir == -Vec2i32::unit_x()) ||
-                (c == '>' && dir == Vec2i32::unit_x()) ||
-                (c == '^' && dir == -Vec2i32::unit_y()) ||
-                (c == 'v' && dir == Vec2i32::unit_y()) {
+            if c == b'.' || 
+                (c == b'<' && dir == -Vec2i32::unit_x()) ||
+                (c == b'>' && dir == Vec2i32::unit_x()) ||
+                (c == b'^' && dir == -Vec2i32::unit_y()) ||
+                (c == b'v' && dir == Vec2i32::unit_y()) {
                     queue.push_back((adj, dir, len + 1));
                 }
         }
@@ -50,8 +50,8 @@ fn part1() {
 fn part2() {
     let mut input = input();
     for c in input.iter_mut() {
-        if *c != '#' {
-            *c = '.';
+        if *c != b'#' {
+            *c = b'.';
         }
     }
     let input = input;
@@ -61,19 +61,19 @@ fn part2() {
 
     let mut intersections: Vec<Vec2i32> = Vec::new();
     for (p, c) in input.enumerate() {
-        if *c == '.' {
-            if input.adjacent(p).filter(|adj| **adj == '.').count() > 2 {
+        if *c == b'.' {
+            if input.adjacent(p).filter(|adj| **adj == b'.').count() > 2 {
                 intersections.push(p.cast());
             }
         }
     }
 
     fn bfs(p: Vec2i32, map: &Map, intersections: &[Vec2i32]) -> Vec<(usize, i32)> {
-        let bounds = map.bounds().cast::<i32>();
+        let bounds = map.dims().cast::<i32>();
         let mut queue: VecDeque<(Vec2i32, Vec2i32, usize)> = VecDeque::new();
         
         for (adj_p, adj) in map.adjacent_enumerate(p) {
-            if *adj == '.' {
+            if *adj == b'.' {
                 let adj = adj_p.cast();
                 queue.push_back((adj, adj - p, 1));
             }
@@ -92,7 +92,7 @@ fn part2() {
             } else {
                 for next_dir in [dir, dir.rotated_left(), dir.rotated_right()] {
                     let next = current + next_dir;
-                    if next.is_in_bounds(bounds) && map[next] == '.' {
+                    if next.is_in_bounds(bounds) && map[next] == b'.' {
                         queue.push_back((next, next_dir, len + 1));
                     }
                 }

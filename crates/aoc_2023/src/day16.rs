@@ -1,19 +1,19 @@
 use std::collections::VecDeque;
 
-use aoc_common::{Grid, Vec2i32};
+use aoc_common::{Grid2, Grid2Builder, Vec2i32};
 
-type Map = Grid<char>;
+type Map = Grid2;
 
 fn input() -> Map {
-    Map::file_as_grid("inputs/day16.txt", &mut |b, _| b as char)
+    Grid2Builder::from_file("inputs/day16.txt")
 }
 
-fn dir_char(dir: Vec2i32) -> char {
+fn dir_char(dir: Vec2i32) -> u8 {
     match (dir.x, dir.y) {
-        (-1,  0) => '<',
-        ( 1,  0) => '>',
-        ( 0, -1) => '^',
-        ( 0,  1) => 'v',
+        (-1,  0) => b'<',
+        ( 1,  0) => b'>',
+        ( 0, -1) => b'^',
+        ( 0,  1) => b'v',
         _ => panic!(),
     }
 }
@@ -32,54 +32,54 @@ fn run (mut map: Map, start_pos: Vec2i32, start_dir: Vec2i32) -> i32 {
                 break;
             }
 
-            let c = &mut map[pos.y as usize][pos.x as usize];
+            let c = &mut map[pos];
             energized[pos.y as usize][pos.x as usize] = '#';
 
             match *c {
-                '.' => {
+                b'.' => {
                     *c = dir_char(dir);
                 }
-                '\\' => {
+                b'\\' => {
                     match (dir.x, dir.y) {
                         ( 1,  0) | (-1,  0) => dir.rotate_right(),
                         ( 0,  1) | ( 0, -1) => dir.rotate_left(),
                         _ => panic!()
                     }
                 }
-                '/' => {
+                b'/' => {
                     match (dir.x, dir.y) {
                         ( 1,  0) | (-1,  0) => dir.rotate_left(),
                         ( 0,  1) | ( 0, -1) => dir.rotate_right(),
                         _ => panic!()
                     }
                 }
-                '-' => {
+                b'-' => {
                     if matches!((dir.x, dir.y), (0, -1) | (0, 1)) {
                         queue.push_back((pos, dir.rotated_left()));
                         dir.rotate_right();
                     }
                 }
-                '|' => {
+                b'|' => {
                     if matches!((dir.x, dir.y), (-1, 0) | (1, 0)) {
                         queue.push_back((pos, dir.rotated_left()));
                         dir.rotate_right();
                     }
                 }
-                'v' | '^' => {
+                b'v' | b'^' => {
                     match (dir.x, dir.y) {
-                        (1, 0) | (-1, 0) => *c = '2',
+                        (1, 0) | (-1, 0) => *c = b'2',
                         (0, 1) | (0, -1) => break,
                         _ => panic!()
                     }
                 }
-                '<' | '>' => {
+                b'<' | b'>' => {
                     match (dir.x, dir.y) {
-                        (0, 1) | (0, -1) => *c = '2',
+                        (0, 1) | (0, -1) => *c = b'2',
                         (1, 0) | (-1, 0) => break,
                         _ => panic!()
                     }
                 }
-                '2' => break,
+                b'2' => break,
                 _ => panic!()
             }
         }

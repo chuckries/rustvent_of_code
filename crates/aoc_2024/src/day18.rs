@@ -1,6 +1,6 @@
 use std::collections::{HashSet, VecDeque};
 
-use aoc_common::{file_lines, Grid, PriorityQueue, Vec2us};
+use aoc_common::{Grid2, PriorityQueue, Vec2us, file_lines};
 
 const BOUNDS: Vec2us = Vec2us::new(71, 71);
 const END: Vec2us = Vec2us::new(70, 70);
@@ -13,12 +13,12 @@ fn input() -> Vec<Vec2us> {
 
 #[test]
 fn part1() {
-    let mut map: Grid<bool> = Grid::with_dimensions(BOUNDS);
+    let mut map: Grid2<bool> = Grid2::with_dims(BOUNDS);
     for p in input().into_iter().take(1024) {
         map[p] = true;
     }
 
-    let mut visisted: Grid<bool> = Grid::with_dimensions(BOUNDS);
+    let mut visisted: Grid2<bool> = Grid2::with_dims(BOUNDS);
     let mut queue: PriorityQueue<(Vec2us, usize), usize> = PriorityQueue::new();
     queue.enqueue((Vec2us::zero(), 0), 0);
 
@@ -44,8 +44,8 @@ fn part1() {
     assert_eq!(answer, 438);
 }
 
-fn try_find_path(map: &Grid<bool>) -> Option<HashSet<Vec2us>> {
-    let mut visited: Grid<Option<Vec2us>> = Grid::with_dimensions(map.bounds());
+fn try_find_path(map: &Grid2<bool>) -> Option<HashSet<Vec2us>> {
+    let mut visited: Grid2<Option<Vec2us>> = Grid2::with_dims(map.dims());
     let mut queue: VecDeque<Vec2us> = VecDeque::new();
     queue.push_back(Vec2us::zero());
     visited[Vec2us::zero()] = Some(Vec2us::zero());
@@ -80,7 +80,7 @@ fn try_find_path(map: &Grid<bool>) -> Option<HashSet<Vec2us>> {
 
 #[test]
 fn part2() {
-    let mut map: Grid<bool> = Grid::with_dimensions(BOUNDS);
+    let mut map: Grid2<bool> = Grid2::with_dims(BOUNDS);
     let input = input();
 
     for p in input[0..1024].iter() {

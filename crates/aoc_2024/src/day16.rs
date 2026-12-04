@@ -1,22 +1,19 @@
 use std::{collections::{HashMap, HashSet, VecDeque}};
 
-use aoc_common::{file_lines, Grid, PriorityQueue, Vec2i32};
+use aoc_common::{Grid2, Grid2Builder, PriorityQueue, Vec2i32};
 
-fn input() -> (Grid<u8>, Vec2i32, Vec2i32) {
+fn input() -> (Grid2, Vec2i32, Vec2i32) {
+    let map = Grid2Builder::from_file("inputs/day16.txt");
     let mut start = Vec2i32::default();
     let mut end = Vec2i32::default();
-    let mut map: Vec<Vec<u8>> = Vec::new();
-    for (j, line) in file_lines("inputs/day16.txt").enumerate() {
-        for (i, c) in line.bytes().enumerate() {
-            if c == b'S' {
-                start = (i as i32, j as i32).into();
-            } else if c == b'E' {
-                end = (i as i32, j as i32).into();
-            }
-        }
-        map.push(line.into_bytes());
+    for (pos, b) in map.enumerate() {
+        match b {
+            b'S' => start = pos.cast(),
+            b'E' => end = pos.cast(),
+            _ => ()
+        };
     }
-    (Grid::new(map), start, end)
+    (map, start, end)
 }
 
 const DIRS: [Vec2i32; 4] = [

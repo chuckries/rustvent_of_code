@@ -1,9 +1,9 @@
-use aoc_common::{Grid, Vec2i32, Vec2us };
+use aoc_common::{Grid2, Grid2Builder, Vec2i32, Vec2us };
 
-type Map = Grid<char>;
+type Map = Grid2;
 
 fn input() -> Map {
-    Grid::file_as_grid("inputs/day14.txt", &mut |b, _| b as char)
+    Grid2Builder::from_file("inputs/day14.txt")
 }
 
 fn roll<I>(map: &mut Map, start_iter: I, increment: Vec2i32)
@@ -13,16 +13,16 @@ fn roll<I>(map: &mut Map, start_iter: I, increment: Vec2i32)
         let mut open: Vec2i32 = p.cast();
         let mut current: Vec2i32 = p.cast();
 
-        while current.is_in_bounds(map.bounds().cast()) {
+        while current.is_in_bounds(map.dims().cast()) {
             match map[current] {
-                'O' => {
-                    map[open] = 'O';
+                b'O' => {
+                    map[open] = b'O';
                     if current != open {
-                        map[current] = '.'
+                        map[current] = b'.'
                     }
                     open += increment;
                 }
-                '#' => {
+                b'#' => {
                     open = current + increment;
                 }
                 _ => ()
@@ -60,7 +60,7 @@ fn roll_west(map: &mut Map)
 fn calc_load(map: &Map) -> usize {
     let height = map.height();
     map.enumerate().filter_map(|(p, c)| {
-        if *c == 'O' { Some(height - p.y) } else { None }
+        if *c == b'O' { Some(height - p.y) } else { None }
     }).sum()
 }
 

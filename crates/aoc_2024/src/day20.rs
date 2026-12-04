@@ -1,17 +1,17 @@
-use aoc_common::{Grid, Vec2i32, Vec2us};
+use aoc_common::{Grid2, Grid2Builder, Vec2i32, Vec2us};
 
-fn input() -> (Grid<u8>, Vec2i32, Vec2i32) {
+fn input() -> (Grid2, Vec2i32, Vec2i32) {
     let mut start = Vec2us::default();
     let mut end = Vec2us::default();
-    let grid = Grid::file_as_grid("inputs/day20.txt", &mut |b, p| {
+    let grid = Grid2Builder::from_file("inputs/day20.txt");
+
+    for (pos, b) in grid.enumerate() {
         match b {
-            b'S' => start = p,
-            b'E' => end = p,
+            b'S' => start = pos,
+            b'E' => end = pos,
             _ => (),
         };
-
-        b
-    });
+    }
 
     (grid, start.cast(), end.cast())
 }
@@ -22,10 +22,10 @@ struct Cell {
     dist: i32,
 }
 
-fn process_map() -> (Grid<u8>, Grid<Cell>, Vec2i32, Vec2i32) {
+fn process_map() -> (Grid2, Grid2<Cell>, Vec2i32, Vec2i32) {
     let (map, start, end) = input();
 
-    let mut distances: Grid<Cell> = map.same_of_type();
+    let mut distances: Grid2<Cell> = Grid2::with_dims(map.dims());
 
     let mut current = start.cast::<i32>();
     let mut dir = Vec2i32::zero();

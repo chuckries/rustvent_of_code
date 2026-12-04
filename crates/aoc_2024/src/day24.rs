@@ -11,14 +11,14 @@ enum Op {
 }
 
 #[derive(Default)]
-struct Gate {
+struct Signal {
     cached: Cell<Option<bool>>,
     a: usize,
     b: usize,
     op: Op,
 }
 
-impl Gate {
+impl Signal {
     fn from_value(val: bool) -> Self {
         Self {
             cached: Cell::new(Some(val)),
@@ -37,13 +37,13 @@ impl Gate {
         }
     }
 
-    fn resolve(&self, gates: &[Gate]) -> bool {
+    fn resolve(&self, wires: &[Signal]) -> bool {
         if let Some(cached) = self.cached.get() {
             return cached;
         }
 
-        let a = gates[self.a].resolve(gates);
-        let b = gates[self.b].resolve(gates);
+        let a = wires[self.a].resolve(wires);
+        let b = wires[self.b].resolve(wires);
         let val = match self.op {
             Op::And => a && b,
             Op::Or => a || b,
@@ -54,11 +54,11 @@ impl Gate {
     }
 }
 
-fn input() -> (IdMap, Vec<Gate>) {
+fn input() -> (IdMap, Vec<Signal>) {
     let mut lines = file_lines("inputs/day24.txt");
 
     let mut id_map = IdMap::new();
-    let mut gates: Vec<Gate> = Vec::new();
+    let mut signals: Vec<Signal> = Vec::new();
     loop {
         let line = lines.next().unwrap();
         if line.is_empty() { break; }
@@ -68,7 +68,7 @@ fn input() -> (IdMap, Vec<Gate>) {
         let val = split.next().unwrap();
 
         id_map.get_or_insert(name);
-        gates.push(Gate::from_value(val == "1"));
+        signals.push(Signal::from_value(val == "1"));
     }
 
     for line in lines {
@@ -80,18 +80,18 @@ fn input() -> (IdMap, Vec<Gate>) {
         let c = split.next().unwrap();
 
         let a = id_map.get_or_insert(a);
-        if a == gates.len() {
-            gates.push(Gate::default());
+        if a == signals.len() {
+            signals.push(Signal::default());
         }
 
         let b = id_map.get_or_insert(b);
-        if b == gates.len() {
-            gates.push(Gate::default());
+        if b == signals.len() {
+            signals.push(Signal::default());
         }
 
         let c = id_map.get_or_insert(c);
-        if c == gates.len() {
-            gates.push(Gate::default());
+        if c == signals.len() {
+            signals.push(Signal::default());
         }
 
         let op = match op {
@@ -101,18 +101,18 @@ fn input() -> (IdMap, Vec<Gate>) {
             _ => panic!()
         };
 
-        gates[c] = Gate::from_gate(a, b, op);
+        signals[c] = Signal::from_gate(a, b, op);
     }
 
-    (id_map, gates)
+    (id_map, signals)
 }
 
 #[test]
 fn part1() {
-    let (id_map, gates) = input();
+    let (id_map, signals) = input();
 
     let zs = id_map.iter().filter(|(name, _)| name.starts_with("z")).sorted_by_key(|(name, _)| *name).map(|(_, idx)| {
-        gates[*idx].resolve(&gates)
+        signals[*idx].resolve(&signals)
     }).to_vec();
 
     let mut num: u64 = 0;

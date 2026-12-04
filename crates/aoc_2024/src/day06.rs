@@ -1,9 +1,9 @@
 use std::collections::HashSet;
 
-use aoc_common::{Grid, Vec2i32};
+use aoc_common::{Grid2, Grid2Builder, Vec2i32};
 
-fn input() -> (Grid<u8>, Vec2i32) {
-    let map = Grid::file_as_grid("inputs/day06.txt", &mut |b, _| b);
+fn input() -> (Grid2, Vec2i32) {
+    let map = Grid2Builder::from_file("inputs/day06.txt");
 
     let mut start = Vec2i32::default();
     for (p, c) in map.enumerate() {
@@ -24,12 +24,12 @@ enum MarchResult {
     OOB,
 }
 
-fn march(pos: &mut Vec2i32, dir: &mut Vec2i32, map: &Grid<u8>) -> MarchResult {
+fn march(pos: &mut Vec2i32, dir: &mut Vec2i32, map: &Grid2) -> MarchResult {
     let mut result = Forward;
     loop {
         let next = *pos + *dir;
 
-        if !next.is_in_bounds(map.bounds().cast()) {
+        if !next.is_in_bounds(map.dims().cast()) {
             return OOB;
         }
 
@@ -43,8 +43,8 @@ fn march(pos: &mut Vec2i32, dir: &mut Vec2i32, map: &Grid<u8>) -> MarchResult {
     }
 }
 
-fn find_visited(mut pos: Vec2i32, mut dir: Vec2i32, map: &Grid<u8>) -> Grid<bool> {
-    let mut visited = map.same_of_type::<bool>();
+fn find_visited(mut pos: Vec2i32, mut dir: Vec2i32, map: &Grid2) -> Grid2<bool> {
+    let mut visited: Grid2<bool> = Grid2::with_dims(map.dims());
     visited[pos] = true;
 
     while march(&mut pos, &mut dir, &map) != OOB {
@@ -54,7 +54,7 @@ fn find_visited(mut pos: Vec2i32, mut dir: Vec2i32, map: &Grid<u8>) -> Grid<bool
     visited
 }
 
-fn check_cycle(mut pos: Vec2i32, mut dir: Vec2i32, map: &Grid<u8>) -> bool {
+fn check_cycle(mut pos: Vec2i32, mut dir: Vec2i32, map: &Grid2) -> bool {
     let mut visited: HashSet<(Vec2i32, Vec2i32)> = HashSet::new();
 
     loop {
@@ -85,7 +85,7 @@ fn part2() {
     let (mut map, start) = input();
     let dir = -Vec2i32::unit_y();
     let mut visited = find_visited(start, dir, &map);
-    visited[start.y as usize][start.x as usize] = false;
+    visited[start] = false;
 
     let mut total = 0;
     for (p, v) in visited.enumerate() {

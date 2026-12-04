@@ -45,7 +45,7 @@ impl Cart {
 }
 
 fn input() -> (Grid2<u8>, Vec<Cart>) {
-    let mut grid = Grid2Builder::from_file_as_bytes("inputs/day13.txt");
+    let mut grid = Grid2Builder::from_file("inputs/day13.txt");
     let mut carts: Vec<Cart> = Vec::new();
 
     for p in grid.dims().cast::<i32>().iter() {

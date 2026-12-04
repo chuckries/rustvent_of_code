@@ -5,16 +5,25 @@ use num_traits::{PrimInt};
 use crate::{Vec2, Vec2us, grid2::{enumerate::GridEnumerate, row::Row}};
 
 pub use builder::Grid2Builder;
+pub use row::{Rows};
 
 mod builder;
 mod enumerate;
 mod row;
 
 #[derive(Clone, PartialEq, Eq)]
-pub struct Grid2<T> {
-    pub(self) width: usize,
+pub struct Grid2<T = u8> {
+    width: usize,
     height: usize,
     buffer: Vec<T>,
+}
+
+impl<T: Clone + Default> Grid2<T> {
+    pub fn with_dims(dims: Vec2us) -> Self {
+        let buffer_length = dims.x * dims.y;
+        let buffer = vec![T::default(); buffer_length];
+        Self::from_buffer(dims.x, dims.y, buffer)
+    }
 }
 
 impl<T> Grid2<T> {
@@ -78,6 +87,24 @@ impl<T> Grid2<T> {
         GridEnumerate::new(self.buffer.as_slice(), self.dims())
     }
 
+    pub fn adjacent<U: PrimInt>(&self, p: Vec2<U>) -> impl Iterator<Item = &T> {
+        let p = p.cast::<usize>();
+        if !self.contains_pos(p) {
+            panic!("oob");
+        }
+
+        p.adjacent_bounded(&self.dims()).map(|s| &self[s])
+    }
+
+    pub fn adjacent_enumerate<U: PrimInt>(&self, p: Vec2<U>) -> impl Iterator<Item = (Vec2<U>, &T)> {
+        let p = p.cast::<usize>();
+        if !self.contains_pos(p) {
+            panic!("oob");
+        }
+
+        p.adjacent_bounded(&self.dims()).map(|s| (s.cast::<U>(), &self[s]))
+    }
+
     pub fn surrounding<U: PrimInt>(&self, p: Vec2<U>) -> impl Iterator<Item = &T> {
         let p = p.cast::<usize>();
         if !self.contains_pos(p) {
@@ -85,6 +112,10 @@ impl<T> Grid2<T> {
         }
 
         p.surrouding_bounded(&self.dims()).map(|s| &self[s])
+    }
+
+    pub fn rows(&self) -> Rows<'_, T> {
+        Rows::new(&self.buffer, self.width)
     }
 }
 
@@ -118,5 +149,11 @@ impl<T, U: PrimInt> IndexMut<Vec2<U>> for Grid2<T> {
         } else {
             panic!("out of bounds")
         }
+    }
+}
+
+impl<T, U: PrimInt> IndexMut<(U, U)> for Grid2<T> {
+    fn index_mut(&mut self, index: (U, U)) -> &mut Self::Output {
+        self.index_mut(Vec2::new(index.0, index.1))
     }
 }

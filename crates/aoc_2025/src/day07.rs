@@ -3,7 +3,7 @@ use std::collections::{HashMap, HashSet, VecDeque};
 use aoc_common::{Grid2, Grid2Builder, Vec2us};
 
 fn input() -> (Grid2<u8>, Vec2us) {
-    let grid = Grid2Builder::from_file_as_bytes("inputs/day07.txt");
+    let grid = Grid2Builder::from_file("inputs/day07.txt");
     let row = grid.row(0);
     let mut start = Vec2us::zero();
     for i in 0 .. row.len() {

@@ -1,11 +1,11 @@
-use aoc_common::{Grid, Vec2us};
+use aoc_common::{Grid2, Grid2Builder, Vec2us};
 
-fn input() -> Grid<bool> {
-    Grid::file_as_grid("inputs/day18.txt", &mut |b, _| b == b'#')
+fn input() -> Grid2<bool> {
+    Grid2Builder::from_file_as("inputs/day18.txt", |b| b == b'#')
 }
 
 fn run<F>(fixup: F) -> usize 
-    where F: Fn(&mut Grid<bool>)
+    where F: Fn(&mut Grid2<bool>)
 {
     let mut current = input();
     let mut next = current.clone();
@@ -33,7 +33,7 @@ fn run<F>(fixup: F) -> usize
 #[test]
 fn part1 () {
     #[inline]
-    fn nop(_: &mut Grid<bool>) { }
+    fn nop(_: &mut Grid2<bool>) { }
 
     let answer = run(nop);
     assert_eq!(answer, 821);
@@ -42,8 +42,8 @@ fn part1 () {
 #[test]
 fn part2 () {
     #[inline]
-    fn fixup(map: &mut Grid<bool>) {
-        let last = map.bounds() - Vec2us::one();
+    fn fixup(map: &mut Grid2<bool>) {
+        let last = map.dims() - Vec2us::one();
 
         map[(0, 0)] = true;
         map[(last.x, 0)] = true;

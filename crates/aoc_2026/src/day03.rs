@@ -3,7 +3,7 @@ use aoc_common::{Grid2, Grid2Builder, Vec2i32};
 
 fn input() -> (Grid2<u8>, Vec<Vec2i32>) {
     let mut points: Vec<Vec2i32> = Vec::new();
-    let map: Grid2<_> = Grid2Builder::from_file_as_bytes("inputs/day03.txt");
+    let map: Grid2<_> = Grid2Builder::from_file("inputs/day03.txt");
 
     for (p, c) in map.enumerate() {
         if *c == b'#' {

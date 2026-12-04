@@ -1,4 +1,4 @@
-use aoc_common::{file_lines, Grid, IteratorExt, Vec2i32};
+use aoc_common::{Grid2, Grid2Builder, IteratorExt, Vec2i32, file_lines};
 
 use Dir::*;
 
@@ -20,7 +20,7 @@ impl Dir {
     }
 }
 
-fn input() -> (Grid<u8>, Vec<Dir>) {
+fn input() -> (Grid2, Vec<Dir>) {
     let mut lines = file_lines("inputs/day15.txt");
 
     let mut map: Vec<Vec<u8>> = Vec::new();
@@ -43,7 +43,7 @@ fn input() -> (Grid<u8>, Vec<Dir>) {
         }
     }).to_vec();
 
-    (map.into(), dirs)
+    (Grid2Builder::from_2d_vec(map), dirs)
 }
 
 #[test]
@@ -123,7 +123,7 @@ fn part2() {
         }
         modified.push(new_row);
     }
-    let mut map = Grid::new(modified);
+    let mut map = Grid2Builder::from_2d_vec(modified);
 
     for dir in dirs {
         let unit = dir.unit_vec();
@@ -139,7 +139,7 @@ fn part2() {
             c@ b'[' | c @ b']' => {
                 match dir {
                     U | D => {
-                        fn can_move_up_or_down(pos: Vec2i32, dir: Vec2i32, map: &Grid<u8>) -> bool {
+                        fn can_move_up_or_down(pos: Vec2i32, dir: Vec2i32, map: &Grid2) -> bool {
                             let next_left = pos + dir;
                             let c_left = map[next_left];
                             let c_right = map[next_left.east_of()];
@@ -169,7 +169,7 @@ fn part2() {
                             }
                         }
 
-                        fn move_up_or_down(pos: Vec2i32, dir: Vec2i32, map: &mut Grid<u8>) {
+                        fn move_up_or_down(pos: Vec2i32, dir: Vec2i32, map: &mut Grid2) {
                             let next_left = pos + dir;
                             let c_left = map[next_left];
                             let c_right = map[next_left.east_of()];

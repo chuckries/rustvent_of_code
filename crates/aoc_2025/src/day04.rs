@@ -1,7 +1,7 @@
 use aoc_common::{Grid2, Grid2Builder, Vec2us};
 
 fn input() -> Grid2<u8> {
-    Grid2Builder::from_file_as_bytes("inputs/day04.txt")
+    Grid2Builder::from_file("inputs/day04.txt")
 }
 
 fn find_available(map: &Grid2<u8>) -> Vec<Vec2us> {

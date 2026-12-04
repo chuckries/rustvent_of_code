@@ -6,6 +6,7 @@ use crate::{Vec2, Vec2us, file_lines, grid::row::{Row, RowsIter}};
 mod row;
 
 #[derive(Default, Clone, Eq, PartialEq)]
+#[deprecated]
 pub struct Grid<T> {
     grid: Vec<Vec<T>>
 }

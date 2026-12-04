@@ -34,3 +34,31 @@ impl<'a, T> Index<usize> for Row<'a, T> {
         &self.slice[index]
     }
 }
+
+pub struct Rows<'a, T> {
+    slice: &'a [T],
+    width: usize
+}
+
+impl<'a, T> Rows<'a, T> {
+    pub (super) fn new(slice: &'a [T], width: usize) -> Self {
+        Self {
+            slice,
+            width,
+        }
+    }
+}
+
+impl<'a, T> Iterator for Rows<'a, T> {
+    type Item = Row<'a, T>;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        if self.slice.len() == 0 {
+            None
+        } else {
+            let row;
+            (row, self.slice) = self.slice.split_at(self.width);
+            Some(Row { slice: row })
+        }
+    }
+}

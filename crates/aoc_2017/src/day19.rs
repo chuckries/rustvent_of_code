@@ -1,9 +1,9 @@
-use aoc_common::{Grid, Vec2i32};
+use aoc_common::{Grid2, Grid2Builder, Vec2i32};
 
-type Map = Grid<u8>;
+type Map = Grid2<u8>;
 
 fn input() -> (Map, Vec2i32, Vec2i32) {
-    let map = Map::file_as_grid("inputs/day19.txt", &mut |b, _| b);
+    let map = Grid2Builder::from_file("inputs/day19.txt");
 
     let mut pos = Vec2i32::zero();
     let mut dir = Vec2i32::zero();

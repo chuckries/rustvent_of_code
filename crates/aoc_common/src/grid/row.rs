@@ -1,6 +1,6 @@
 use std::ops::Index;
 
-use crate::Grid;
+use super::Grid;
 
 pub struct RowsIter<'a, T> {
     front: usize,
@@ -133,7 +133,8 @@ impl<'a, T> ExactSizeIterator for RowIter<'a, T> { }
 
 #[cfg(test)]
 mod test {
-    use crate::{Grid, IteratorExt};
+    use super::Grid;
+    use crate::IteratorExt;
 
     #[test]
     fn row_iter_rev() {

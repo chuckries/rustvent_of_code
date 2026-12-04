@@ -1,13 +1,13 @@
-use aoc_common::{Grid, IteratorExt, Vec2i32};
+use aoc_common::{Grid2, Grid2Builder, IteratorExt, Vec2i32};
 
-fn input() -> Grid<u8> {
-    Grid::file_as_grid("inputs/day04.txt", &mut |b, _| b)
+fn input() -> Grid2 {
+    Grid2Builder::from_file("inputs/day04.txt")
 }
 
 #[test]
 fn part1() {
     let map = input();
-    let bounds = map.bounds();
+    let bounds = map.dims();
     let dirs = Vec2i32::unit_dirs_and_diags().to_vec();
     const TARGET: &[u8] = b"XMAS";
 

@@ -227,6 +227,11 @@ impl<T: PrimInt> Vec2<T> {
             y: self.y,
         }
     }
+
+    #[must_use]
+    pub fn transpose(&self) -> Self {
+        return Self { x: self.y, y: self.x }
+    }
 }
 
 impl<T: PrimInt> PartialOrd for Vec2<T> {
@@ -471,6 +476,14 @@ impl <T: PrimInt> MulAssign<T> for Vec2<T> {
     fn mul_assign(&mut self, rhs: T) {
         self.x = self.x * rhs;
         self.y = self.y * rhs;
+    }
+}
+
+impl <T: PrimInt> Mul<Vec2<T>> for Vec2<T> {
+    type Output = Self;
+
+    fn mul(self, rhs: Vec2<T>) -> Self::Output {
+        Self { x: self.x * rhs.x, y: self.y * rhs.y }
     }
 }
 

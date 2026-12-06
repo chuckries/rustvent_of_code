@@ -1,4 +1,4 @@
-use std::{collections::{HashMap, HashSet}, path::Component::CurDir};
+use std::collections::{HashMap, HashSet};
 
 use aoc_common::{Vec2i32, Vec2us, file_lines};
 
@@ -77,6 +77,10 @@ fn part1() {
     assert_eq!(1009, answer);
 }
 
+// as stated by problem
+const EXPECTED_1: Vec2i32 = Vec2i32::new(47, 30);
+const EXPECTED_DELTA_1_2: Vec2i32 = Vec2i32::new(47 - 29, 30 - 59);
+
 #[test]
 fn part2() {
     let mut graph = input();
@@ -134,7 +138,6 @@ fn part2() {
 
     let mut pos_1 = Vec2us::zero();
     let mut pos_2 = Vec2us::zero();
-    let mut pos_3 = Vec2us::zero();
     let mut pos_2026 = Vec2us::zero();
 
     for j in 0 .. grid.len() {
@@ -142,20 +145,38 @@ fn part2() {
             match grid[j][i] {
                 1 => pos_1 = (i, j).into(),
                 2 => pos_2 = (i, j).into(),
-                3 => pos_3 = (i, j).into(),
                 2026 => pos_2026 = (i, j).into(),
                 _ => (),
             };
         }
     }
 
-    println!("{:?}", [pos_1, pos_2, pos_3, pos_2026]);
-    println!("{:?}", pos_1.cast::<i32>() - pos_2.cast::<i32>());
-    println!("{:?}", Vec2i32::new(47, 30) - Vec2i32::new(29, 59));
-    println!("{:?}", Vec2us::new(grid[0].len(), grid.len()));
+    let actual_delta_1_2: Vec2i32 = pos_1.cast() - pos_2.cast();
+    let actual_delta_1_2026: Vec2i32 = pos_1.cast() - pos_2026.cast();
 
-    // at this point in time I used the above outputs and some vector math by hand to get the answer.
-    // I need to actually do the rotation logic for the delta vector then apply it in code.
-    let answer = Vec2us::new(32, 40);
-    assert_eq!(answer, answer);
+    let one_neg_one = Vec2i32::new(1, -1);
+    let neg_one_one = Vec2i32::new(-1, 1);
+
+    let expected_delta_1_2026 = if actual_delta_1_2 == EXPECTED_DELTA_1_2 {
+        actual_delta_1_2026
+    } else if actual_delta_1_2 == EXPECTED_DELTA_1_2.transpose() {
+        actual_delta_1_2026.transpose()
+    } else if actual_delta_1_2 == EXPECTED_DELTA_1_2 * -1 {
+        actual_delta_1_2026 * -1
+    } else if actual_delta_1_2 == EXPECTED_DELTA_1_2.transpose() * - 1 {
+        actual_delta_1_2026.transpose() * - 1
+    } else if actual_delta_1_2 == EXPECTED_DELTA_1_2 * one_neg_one {
+        actual_delta_1_2026 * one_neg_one
+    } else if actual_delta_1_2 == EXPECTED_DELTA_1_2 * neg_one_one {
+        actual_delta_1_2026 * neg_one_one 
+    } else if actual_delta_1_2 == (EXPECTED_DELTA_1_2 * one_neg_one).transpose() {
+        (actual_delta_1_2026 * neg_one_one).transpose()
+    } else if actual_delta_1_2 == (EXPECTED_DELTA_1_2 * neg_one_one).transpose() {
+        (actual_delta_1_2026 * one_neg_one).transpose()
+    } else {
+        panic!();
+    };
+
+    let expected_2026 = EXPECTED_1 - expected_delta_1_2026;
+    assert_eq!(expected_2026, Vec2i32::new(32, 40));
 }

@@ -23,7 +23,7 @@ impl Op {
             Repl(a, b) => {
                 let mut bytes = input.to_string().into_bytes();
                 for c in bytes.iter_mut() {
-                    if *c == a { *c = b}
+                    if *c == a { *c = b }
                 }
                 String::from_utf8(bytes).unwrap().parse().unwrap()
             }

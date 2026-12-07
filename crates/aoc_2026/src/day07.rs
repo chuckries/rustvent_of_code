@@ -1,4 +1,4 @@
-use std::{cell::RefCell, collections::{HashMap, HashSet}, hash::Hash};
+use std::{collections::{HashMap, HashSet}, hash::Hash};
 
 use aoc_common::{IteratorExt, Vec2i32, file_lines};
 
@@ -26,6 +26,19 @@ enum Loc {
     From(String, Vec2i32),
     Between(String, String),
     EndPoint(String, String),
+    Dupe(String),
+}
+
+impl PartialEq for Loc {
+    fn eq(&self, other: &Self) -> bool {
+        match (self, other) {
+            (At(a), At(b)) => a.eq(b),
+            (From(n0, d0), From(n1, d1)) => n0.eq(n1) && d0.eq(d1),
+            (Between(a, b), Between(c, d)) => (a == c && b == d) || (a == d && b == d),
+            (EndPoint(a, b), EndPoint(c, d)) => a == c && b == d,
+            _ => false
+        }
+    }
 }
 
 #[test]
@@ -49,6 +62,92 @@ fn part1() {
 
     let answer = get("SHOVEL", &mut input);
     assert_eq!(Vec2i32::new(11165, 19104), answer);
+}
+
+// find the first duplicate present
+fn find_dupe(graph: &HashMap<String, Vec<Loc>>) -> Option<(String, String)> {
+    for v in graph.values() {
+        if v.len() > 1 {
+            for i in 0 .. v.len() - 1 {
+                for j in i + 1 .. v.len() {
+                    match (&v[i], &v[j]) {
+                        (From(name0, delta0), From(name1, delta1)) => {
+                            if delta0 == delta1 && name0 != name1 {
+                                return Some((name0.clone(), name1.clone()));
+                            }
+                        }
+                        (Between(a, b), Between(c, d)) => {
+                            if a == c && b != d{
+                                return Some((b.clone(), d.clone()));
+                            } else if a == d && b != c {
+                                return Some((b.clone(), c.clone()));
+                            } else if b == c && a != d {
+                                return Some((a.clone(), d.clone()));
+                            } else if b == d && a != c {
+                                return Some((a.clone(), c.clone()));
+                            }
+                        }
+                        (EndPoint(a, b), EndPoint(c, d)) => {
+                            if a == c && b != d {
+                                return Some((b.to_string(), d.to_string()));
+                            } else if b == d && a != c {
+                                return Some((a.to_string(), c.to_string()))
+                            }
+                        }
+                        _ => (),
+                    }
+                }
+            }
+        }
+    }
+
+    None
+}
+
+fn apply_dupe(graph: &mut HashMap<String, Vec<Loc>>, from: &str, to: &str) {
+    if let Some(old) = graph.remove(from) {
+        graph.entry(to.to_string()).or_default().extend(old);
+    }
+
+    for v in graph.values_mut() {
+        for loc in v.iter_mut() {
+            match loc {
+                From(a, _) => {
+                    if *a == from {
+                        *a = to.to_string();
+                    }
+                }
+                Between(a, b) => {
+                    if *a == from {
+                        *a = to.to_string();
+                    }
+                    if *b == from {
+                        *b = to.to_string();
+                    }
+                }
+                EndPoint(a, b) => {
+                    if *a == from {
+                        *a = to.to_string();
+                    }
+                    if *b == from {
+                        *b = to.to_string();
+                    }
+                }
+                _ => (),
+            }
+        } 
+
+        v.dedup();
+        v.sort_by(|lhs, rhs| {
+            if let At(_) = lhs {
+                std::cmp::Ordering::Less
+            } else if let At(_) =  rhs {
+                std::cmp::Ordering::Greater
+            } else {
+                std::cmp::Ordering::Equal
+            }
+        });
+    }
 }
 
 #[test]
@@ -87,7 +186,33 @@ fn part2() {
         }
     }
 
-    println!("{:?}", graph2["HVQP"]);
+    while let Some((mut from, mut to)) = find_dupe(&graph2) {
+        if from == "X" || matches!(graph.get(&from).and_then(|v| Some(&v[0])), Some(At(_))) {
+            (to, from) = (from, to);
+        }
+
+        apply_dupe(&mut graph2, &from, &to);
+    }
+
+    for v in graph2.values() {
+        for i in 0 .. v.len() - 1 {
+            for j in i + 1 .. v.len() {
+                match (&v[i], &v[j]) {
+                    (From(a, _), Between(b, c)) => {
+                        if a == b || a == c {
+                            println!("this tells us something")
+                        }
+                    }
+                    (Between(a, b), From(c, _)) => {
+                        if a == c || b == c {
+                            println!("this tells us something")
+                        }
+                    }
+                    _ => ()
+                }
+            }
+        }
+    }
 
     fn get2(key: &str, graph2: &mut HashMap<String, Vec<Loc>>, visited: &mut HashSet<String>) -> Option<Vec2i32> {
         if visited.contains(key) {
@@ -119,6 +244,11 @@ fn part2() {
                         }
                     }
                 }
+                Dupe(dupe) => {
+                    if let Some(val) = get2(&dupe, graph2, visited) {
+                        found = Some(val)
+                    }
+                }
             }
 
             if found.is_some() {
@@ -126,9 +256,9 @@ fn part2() {
             }
         }
 
-        if let Some(val) = found {
-            *graph2.get_mut(key).unwrap() = vec![At(val)];
-        }
+        // if let Some(val) = found {
+        //     *graph2.get_mut(key).unwrap() = vec![At(val)];
+        // }
 
         visited.remove(key);
         found

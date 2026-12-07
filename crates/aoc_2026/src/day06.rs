@@ -170,9 +170,9 @@ fn part2() {
     } else if actual_delta_1_2 == EXPECTED_DELTA_1_2 * neg_one_one {
         actual_delta_1_2026 * neg_one_one 
     } else if actual_delta_1_2 == (EXPECTED_DELTA_1_2 * one_neg_one).transpose() {
-        (actual_delta_1_2026 * neg_one_one).transpose()
+        actual_delta_1_2026.transpose() * one_neg_one
     } else if actual_delta_1_2 == (EXPECTED_DELTA_1_2 * neg_one_one).transpose() {
-        (actual_delta_1_2026 * one_neg_one).transpose()
+        actual_delta_1_2026.transpose() * neg_one_one
     } else {
         panic!();
     };

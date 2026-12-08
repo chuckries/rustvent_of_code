@@ -1,4 +1,3 @@
-use std::cell::RefCell;
 use std::fmt::{Debug, Write};
 use std::fs::File;
 use std::io::{BufReader, BufRead, Read};

@@ -22,7 +22,7 @@ fn input() -> (HashMap<String, Vec2i32>, HashMap<String, Vec<Loc>>) {
     (known, graph)
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Ord, PartialOrd)]
 enum Loc {
     From(String, Vec2i32),
     Between(String, String),
@@ -33,7 +33,7 @@ impl PartialEq for Loc {
     fn eq(&self, other: &Self) -> bool {
         match (self, other) {
             (From(n0, d0), From(n1, d1)) => n0.eq(n1) && d0.eq(d1),
-            (Between(a, b), Between(c, d)) => (a == c && b == d) || (a == d && b == d),
+            (Between(a, b), Between(c, d)) => (a == c && b == d) || (a == d && b == c),
             (Endpoint(a, b), Endpoint(c, d)) => a == c && b == d,
             _ => false
         }
@@ -107,7 +107,7 @@ fn find_dupe(graph: &HashMap<String, Vec<Loc>>) -> Option<(String, String)> {
             }
         }
     }
-
+    
     None
 }
 
@@ -140,10 +140,10 @@ fn apply_dupe(graph: &mut HashMap<String, Vec<Loc>>, from: &str, to: &str) {
                         *b = to.to_string();
                     }
                 }
-                _ => (),
             }
         } 
 
+        v.sort();
         v.dedup();
     }
 }
@@ -182,9 +182,11 @@ fn part2() {
         apply_dupe(&mut nodes, &from, &to);
     }
 
-    fn get2(key: &str, graph2: &mut HashMap<String, Vec<Loc>>, known: &mut HashMap<String, Vec2i32>, visited: &mut HashSet<String>) -> Option<Vec2i32> {
+    println!("{:?}", nodes["X"]);
+
+    fn get2(key: &str, graph2: &HashMap<String, Vec<Loc>>, known: &mut HashMap<String, Vec2i32>, visited: &mut HashSet<String>) -> Option<Vec2i32> {
         if let Some(known) = known.get(key) {
-            return *known;
+            return Some(*known);
         }
 
         if visited.contains(key) {
@@ -196,20 +198,20 @@ fn part2() {
         for loc in graph2[key].clone() {
             match loc {
                 From(anchor, delta) => {
-                    if let Some(resolved) = get2(&anchor, graph2, visited) {
+                    if let Some(resolved) = get2(&anchor, graph2, known, visited) {
                         found = Some(resolved + delta)
                     }
                 }
                 Between(a, b) => {
-                    if let Some(a) = get2(&a, graph2, visited) {
-                        if let Some(b) = get2(&b, graph2, visited) {
+                    if let Some(a) = get2(&a, graph2, known, visited) {
+                        if let Some(b) = get2(&b, graph2, known, visited) {
                             found = Some((a + b) / 2)
                         }
                     }
                 }
                 Endpoint(middle, end) => {
-                    if let Some(middle) = get2(&middle, graph2, visited) {
-                        if let Some(end) = get2(&end, graph2, visited) {
+                    if let Some(middle) = get2(&middle, graph2, known, visited) {
+                        if let Some(end) = get2(&end, graph2, known, visited) {
                             let delta = middle - end;
                             found = Some(middle + delta)
                         }
@@ -229,6 +231,47 @@ fn part2() {
         visited.remove(key);
         found
     }
+
+    loop {
+        if known.contains_key("X") { break; }
+
+        for (k, v) in nodes.iter() {
+            if known.contains_key(k) {
+                continue;
+            }
+
+            for loc in v.iter() {
+                match loc {
+                    From(n, d) => {
+                        if let Some(found) = known.get(n) {
+                            known.insert(k.to_string(), *found + *d);
+                            break;
+                        }
+                    }
+                    Between(a, b) => {
+                        if let Some(a) = known.get(a).cloned() {
+                            if let Some(b) = known.get(b).cloned() {
+                                known.insert(k.to_string(), (a + b) / 2);
+                                break;
+                            }
+                        }
+                    }
+                    Endpoint(mid, other) => {
+                        if let Some(mid) = known.get(mid).cloned() {
+                            if let Some(other) = known.get(other).cloned() {
+                                known.insert(k.to_string(), mid + (mid - other));
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    let answer = *known.get("X").unwrap();
+
+    assert_eq!(Vec2i32::zero(), answer);
 }
 
 // use std::{collections::{HashMap, HashSet}, hash::Hash};

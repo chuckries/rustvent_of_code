@@ -36,6 +36,7 @@ fn part2() {
         (n * (n - 1)) / 2
     }
 
+    // this is the result of solving ((n * (n - 1)) / 2 ) <= idx (or close to that, I played with the inequality/ceil/floor until it did what I wanted)
     fn idx_to_n(idx: usize) -> usize {
         f64::floor((1.0 + f64::sqrt(1.0 + 8.0 * idx as f64)) / 2.0) as usize
     }

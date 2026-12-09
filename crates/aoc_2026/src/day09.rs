@@ -27,10 +27,10 @@ fn get_relation(grid: &Grid2, p_idx: Vec2i32, adj_idx: Vec2i32) -> Relation {
 
         let delta = adj_idx - p_idx;
         match (delta.x, delta.y, adj) {
-            ( 1,  0, b'7' | b'J') => Open,
-            (-1,  0, b'F' | b'L') => Open,
-            ( 0, -1, b'F' | b'7') => Open,
-            ( 0,  1, b'J' | b'L') => Open,
+            ( 1,  0, b'7' | b'J' | b'-') => Open,
+            (-1,  0, b'F' | b'L' | b'-') => Open,
+            ( 0, -1, b'F' | b'7' | b'|') => Open,
+            ( 0,  1, b'J' | b'L' | b'|') => Open,
             _ => Blocked,
         }
     } else {
@@ -43,7 +43,7 @@ fn get_relations(grid: &Grid2, pos: Vec2i32) -> (Relation, Relation, Relation, R
     (iter.next().unwrap(), iter.next().unwrap(), iter.next().unwrap(), iter.next().unwrap())
 }
 
-fn print_grid(grid: &Grid2) {
+fn _print_grid(grid: &Grid2) {
     for row in grid.rows() {
         for c in row.iter() {
             print!("{}", *c as char);
@@ -81,18 +81,23 @@ fn part1() {
         let (l, r, u, d) = relations;
 
         let resolved = match (l, u, r, d) {
-            (Blocked, Blocked, _, _) => Some(b'F'),
-            (Blocked, _, _, Open) => Some(b'F'),
-            (_, Blocked, Open, _) => Some(b'F'),
-            (_, _, Open, Open) => Some(b'F'),
+            (Blocked, Blocked, Empty | Open, Empty | Open) => Some(b'F'),
+            (Empty | Blocked, Empty | Blocked, Open, Open) => Some(b'F'),
 
-            (Open, Blocked, _, _) => Some(b'7'),
-            (Open, _, _, Open) => Some(b'7'),
-            (_, Blocked, Blocked, _) => Some(b'7'),
-            (_, _, Blocked, Open) => Some(b'7'),
+            (Open, Empty | Blocked, Empty | Blocked, Open) => Some(b'7'),
+            (Empty | Open, Blocked, Blocked, Empty | Open) => Some(b'7'),
 
-            (Open, Open, _, _) => Some(b'J'),
+            (Open, Open, Empty | Blocked, Empty | Blocked) => Some(b'J'),
+            (Empty | Open, Empty | Open, Blocked, Blocked) => Some(b'J'),
             
+            (Blocked, Empty | Open, Empty | Open, Blocked) => Some(b'L'),
+            (Empty | Blocked, Open, Open, Empty | Blocked) => Some(b'L'),
+
+            (Open, Empty | Blocked, Open, Empty | Blocked) => Some(b'-'),
+            (Empty | Open, Blocked, Empty | Open, Blocked) => Some(b'-'),
+
+            (Blocked, Empty | Open, Blocked, Empty | Open) => Some(b'|'),
+            (Empty | Blocked, Open, Empty | Blocked, Open) => Some(b'|'),
 
             _ => None,
         };
@@ -107,12 +112,12 @@ fn part1() {
         }
     }
 
-    print_grid(&grid);
-
     let answer: u64 = grid.enumerate().map(|(pos, c)| {
         let pos_factor: u64 = 1 + pos.x as u64 * 1000 + pos.y as u64;
         pos_factor * cost(*c)
     }).sum();
 
-    assert_eq!(0, answer);
+    _print_grid(&grid);
+
+    assert_eq!(7991196083, answer);
 }

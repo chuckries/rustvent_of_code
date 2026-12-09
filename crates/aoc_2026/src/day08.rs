@@ -1,4 +1,4 @@
-use aoc_common::file_lines;
+use aoc_common::{IteratorExt, file_lines};
 
 fn input() -> (String, usize, usize) {
     let mut lines = file_lines("inputs/day08.txt");
@@ -30,47 +30,32 @@ fn part1() {
     assert_eq!("dfkhtpfbdhtpvkpf", answer);
 }
 
-struct Portion {
-    string_idx: usize,
-    len: usize,
-}
-
 #[test]
 fn part2() {
+    fn n_to_start_idx(n: usize) -> usize {
+        (n * (n - 1)) / 2
+    }
+
+    fn idx_to_n(idx: usize) -> usize {
+        f64::floor((1.0 + f64::sqrt(1.0 + 8.0 * idx as f64)) / 2.0) as usize
+    }
+
     let (seed, start, length) = input();
     let start = start + 100000000000000;
     let seed = seed.into_bytes();
 
-    let mut len = seed.len();
-    let mut n = 0;
-    let mut portions: Vec<Portion> = Vec::new();
-
-    while len < start + length {
-        portions.push(Portion { string_idx: len, len: n + 1 });
-        len += n + 1;
-        n += 1;
-    }
-
-    let mut password: Vec<u8> = Vec::new();
-    for i in start - 1 .. start + length - 1 {
-        let mut target_idx = i;
-        loop {
-            if target_idx < seed.len() {
-                password.push(seed[target_idx]);
-                break;
-            }
-
-            for portion in portions.iter() {
-                if target_idx >= portion.string_idx && target_idx < portion.string_idx + portion.len {
-                    let delta = target_idx - portion.string_idx;
-                    let originating_idx = portion.len - 1;
-                    target_idx = originating_idx + portion.len - delta - 1;
-                    break;
-                }
-            }
+    let mut answer: Vec<u8> = Vec::with_capacity(length);
+    for mut idx in start - 1 .. start + length - 1 {
+        while idx >= seed.len() {
+            let n = idx_to_n(idx - seed.len());
+            let start_idx = n_to_start_idx(n) + seed.len();
+            let delta = idx - start_idx;
+            idx = n - 1 + n - 1 - delta;
         }
+
+        answer.push(seed[idx]);
     }
 
-    let answer = String::from_utf8(password).unwrap();
+    let answer = String::from_utf8(answer).unwrap();
     assert_eq!("kfpvdhtpvkbdhtfp", answer);
 }

@@ -630,9 +630,8 @@ impl<T: PrimInt> Iterator for AdjIter<T> {
             return None;
         }
 
-        let state = self.state;
-        self.state = state + 1;
-        match state {
+        self.state += 1;
+        match self.state - 1 {
             0 => Some(Vec2 { x: self.p.x - T::one(), y: self.p.y            }),
             1 => Some(Vec2 { x: self.p.x + T::one(), y: self.p.y            }),
             2 => Some(Vec2 { x: self.p.x           , y: self.p.y - T::one() }),

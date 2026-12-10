@@ -1,6 +1,6 @@
 use std::collections::{HashMap, VecDeque};
 
-use aoc_common::{Grid2, Grid2Builder, Vec2i32, Vec2us};
+use aoc_common::{Grid2, Grid2Builder, Vec2i32};
 
 use Relation::*;
 
@@ -109,16 +109,20 @@ fn fill_knowns(grid: &mut Grid2) {
     }
 }
 
+fn cost_grid(grid: &Grid2) -> u64 {
+    grid.enumerate().map(|(pos, c)| {
+        let pos_factor: u64 = 1 + pos.x as u64 * 1000 + pos.y as u64;
+        pos_factor * cost(*c)
+    }).sum()
+}
+
 #[test]
 fn part1() {
     let mut grid = input();
     
     fill_knowns(&mut grid);
 
-    let answer: u64 = grid.enumerate().map(|(pos, c)| {
-        let pos_factor: u64 = 1 + pos.x as u64 * 1000 + pos.y as u64;
-        pos_factor * cost(*c)
-    }).sum();
+    let answer = cost_grid(&grid);
 
     _print_grid(&grid);
 
@@ -197,7 +201,7 @@ fn part2() {
 
         // if we hit the start, wee if we filled in the map
         if grid[pos] != b'.' {
-            return remaining == 0;
+            return remaining == 0 && pos == start;
         }
 
         // // now we should be looking at a blank, if we're not, it's an error. 
@@ -210,72 +214,73 @@ fn part2() {
         let mut bt = |c: u8| -> bool {
             grid[pos] = c;
 
-            println!("{} at {}", c as char, pos);
-            for j in pos.y - 1 ..= pos.y + 1 {
-                if j >= 0 && j < grid.dims().y as i32 {
-                    for i in pos.x - 1 ..= pos.x + 1 {
-                        if i >= 0 && i < grid.dims().x as i32 {
-                            print!("{}", grid[(i, j)] as char)
-                        }
-                    }
-                    println!(); 
-                }
-            }
-            println!();
+            // println!("{} at {}", c as char, pos);
+            // for j in pos.y - 1 ..= pos.y + 1 {
+            //     if j >= 0 && j < grid.dims().y as i32 {
+            //         for i in pos.x - 1 ..= pos.x + 1 {
+            //             if i >= 0 && i < grid.dims().x as i32 {
+            //                 print!("{}", grid[(i, j)] as char)
+            //             }
+            //         }
+            //         println!(); 
+            //     }
+            // }
+            // println!();
 
             let next_dir = get_next_dir(dir, c);
             backtrack(grid, pos + next_dir, next_dir, statics, start, remaining - 1)
         };
 
+        let rels = (l, u, r, d);
         match (dir.x, dir.y) {
             ( 1,  0) => {
-                if matches!(u, Empty | Open) {
+                if matches!(rels, (_, Empty | Open, Empty | Blocked, Empty | Blocked)) {
                     if bt(b'J') { return true; }
                 }
-                if matches!(r, Empty | Open) {
+                if matches!(rels, (_, Empty | Blocked, Empty | Open, Empty | Blocked)) {
                     if bt(b'-') { return true; }
                 }
-                if matches!(d, Empty | Open) {
+                if matches!(rels, (_, Empty | Blocked, Empty | Blocked, Empty | Open)) {
                     if bt(b'7') { return true; }
                 }
             }
             (-1, 0) => {
-                if matches!(u, Empty | Open) {
+                if matches!(rels, (Empty | Blocked, Empty | Open, _, Empty | Blocked)) {
                     if bt(b'L') { return true; }
                 }
-                if matches!(l, Empty | Open) {
+                if matches!(rels, (Empty | Open, Empty | Blocked, _, Empty | Blocked)) {
                     if bt(b'-') { return true; }
                 }
-                if matches!(d, Empty | Open) {
+                if matches!(rels, (Empty | Blocked, Empty | Blocked, _, Empty | Open)) {
                     if bt(b'F') { return true; }
                 }
             }
             ( 0,  1) => {
-                if matches!(l, Empty | Open) {
+                if matches!(rels, (Empty | Open, _, Empty | Blocked, Empty | Blocked)) {
                     if bt(b'J') { return true; }
                 }
-                if matches!(d, Empty | Open) {
+                if matches!(rels, (Empty | Blocked, _, Empty | Blocked, Empty | Open)) {
                     if bt(b'|') { return true; }
                 }
-                if matches!(r, Empty | Open) {
+                if matches!(rels, (Empty | Blocked, _, Empty | Open, Empty | Blocked)) {
                     if bt(b'L') { return true; }
                 }
             }
             ( 0, -1) => {
-                if matches!(l, Empty | Open) {
+                if matches!(rels, (Empty | Open, Empty | Blocked, Empty | Blocked, _)) {
                     if bt(b'7') { return true; }
                 }
-                if matches!(u, Empty | Open) {
+                if matches!(rels, (Empty | Blocked, Empty | Open, Empty | Blocked, _)) {
                     if bt(b'|') { return true; }
                 }
-                if matches!(r, Empty | Open) {
+                if matches!(rels, (Empty | Blocked, Empty | Blocked, Empty | Open, _)) {
                     if bt(b'F') { return true; }
                 }
             }
             _ => panic!(),
         };
 
-        println!("backtracking");
+        //println!("backtracking");
         grid[pos] = b'.';
         false
     }
@@ -285,4 +290,8 @@ fn part2() {
     _print_grid(&grid);
 
     assert!(found);
+
+    let answer = cost_grid(&grid);
+
+    assert_eq!(0, answer);
 }
